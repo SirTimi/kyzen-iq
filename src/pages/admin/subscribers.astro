@@ -1,0 +1,55 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { db } from '../../lib/db';
+import { formatDate } from '../../data/articles';
+export const prerender = false;
+
+const sql = await db();
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const id = Number(form.get('id'));
+  if (Number.isInteger(id) && form.get('action') === 'delete') await sql`delete from subscribers where id = ${id}`;
+  return Astro.redirect('/admin/subscribers');
+}
+const subscribers = await sql`select * from subscribers order by created_at desc`;
+---
+<Admin title="Subscribers">
+  <div class="head">
+    <h1>Subscribers</h1>
+    {subscribers.length > 0 && <a class="btn btn-outline" href="/admin/subscribers.csv">Download list (CSV)</a>}
+  </div>
+  <p class="muted" style="margin-bottom:18px">{subscribers.length} {subscribers.length === 1 ? 'address' : 'addresses'} from the Subscribe forms. Nothing is emailed to them from here.</p>
+  {subscribers.length === 0 ? (
+    <p class="empty">No signups yet.</p>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Email</th><th>Signed up on</th><th>From page</th><th></th></tr></thead>
+        <tbody>
+          {subscribers.map((s) => (
+            <tr>
+              <td>{s.email}</td>
+              <td>{formatDate(s.created_at)}</td>
+              <td class="muted">{s.source || '-'}</td>
+              <td class="num">
+                <form method="post">
+                  <input type="hidden" name="id" value={s.id} />
+                  <button class="btn-quiet" name="action" value="delete" data-confirm={`Remove ${s.email}?`}>Remove</button>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</Admin>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form').forEach((form) =>
+    form.addEventListener('submit', (event) => {
+      const message = (event.submitter as HTMLElement | null)?.dataset.confirm;
+      if (message && !confirm(message)) event.preventDefault();
+    })
+  );
+</script>

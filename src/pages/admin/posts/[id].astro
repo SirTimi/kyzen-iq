@@ -1,0 +1,265 @@
+---
+// Write or edit one article. /admin/posts/new starts a new one.
+import Admin from '../../../layouts/Admin.astro';
+import { CATEGORIES, deleteArticle, getArticle, readArticleForm, saveArticle, type ArticleInput } from '../../../lib/articles';
+export const prerender = false;
+
+const isNew = Astro.params.id === 'new';
+const id = isNew ? null : Number(Astro.params.id);
+if (!isNew && !Number.isInteger(id)) return new Response('Not found', { status: 404 });
+
+const existing = id ? await getArticle(id) : undefined;
+if (id && !existing) return new Response('Not found', { status: 404 });
+
+const today = new Date().toISOString().slice(0, 10);
+let values: ArticleInput = existing
+  ? { ...existing, date: existing.date.toISOString().slice(0, 10) }
+  : { title: '', slug: '', summary: '', category: 'Briefs', body: '', image: null, featured: false, published: false, date: today };
+let error = '';
+
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const action = String(form.get('action'));
+  if (action === 'delete' && id) {
+    await deleteArticle(id);
+    return Astro.redirect('/admin/posts?done=deleted');
+  }
+  const read = readArticleForm(form);
+  if ('error' in read) {
+    error = read.error;
+  } else {
+    values = read.input;
+    values.published = action === 'publish' ? true : action === 'unpublish' ? false : Boolean(existing?.published);
+    if (values.published && !values.body.trim()) {
+      error = 'Write the article before publishing it.';
+      values.published = false;
+    } else {
+      const saved = await saveArticle(id, values);
+      if ('error' in saved) error = saved.error;
+      else return Astro.redirect(`/admin/posts/${saved.id}?done=${action === 'publish' ? 'published' : action === 'unpublish' ? 'unpublished' : 'saved'}`);
+    }
+  }
+}
+
+const notice = {
+  saved: 'Saved.',
+  published: 'Published. It can take about a minute to appear on the site.',
+  unpublished: 'Unpublished. It can take about a minute to leave the site.',
+}[Astro.url.searchParams.get('done') ?? ''];
+const live = Boolean(existing?.published);
+---
+<Admin title={isNew ? 'New article' : values.title}>
+  <div class="head">
+    <h1>{isNew ? 'New article' : 'Edit article'}</h1>
+    <div class="actions">
+      {existing && <span class:list={['pill', { live }]}>{live ? 'Published' : 'Draft'}</span>}
+      {existing && <a class="linkish" href={`/intelligence/${existing.slug}/${live ? '' : '?preview=1'}`} target="_blank" rel="noopener">{live ? 'View on site' : 'Preview on site'}</a>}
+    </div>
+  </div>
+  {notice && <p class="notice ok" role="status">{notice}</p>}
+  {error && <p class="notice error" role="alert">{error}</p>}
+
+  <form method="post" id="article">
+    <div class="field">
+      <label for="title">Title</label>
+      <input id="title" name="title" type="text" value={values.title} required maxlength="200" />
+    </div>
+    <div class="field">
+      <label for="summary">Summary <span class="hint">One or two sentences. Shown on cards and under the headline.</span></label>
+      <textarea id="summary" name="summary" rows="2" maxlength="400">{values.summary}</textarea>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="category">Type</label>
+        <select id="category" name="category">
+          {CATEGORIES.map((c) => <option value={c} selected={c === values.category}>{c}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="date">Date</label>
+        <input id="date" name="date" type="date" value={values.date} required />
+      </div>
+    </div>
+    <div class="field">
+      <label for="slug">Web address <span class="hint">kyzen-iq.vercel.app/intelligence/…  Leave empty to make it from the title.</span></label>
+      <input id="slug" name="slug" type="text" value={values.slug} maxlength="80" />
+    </div>
+
+    <div class="field">
+      <label for="cover-file">Picture <span class="hint">Shown on the card and at the top of the article. Optional.</span></label>
+      <input type="hidden" name="image" id="image" value={values.image ?? ''} />
+      <div class="cover">
+        <img id="cover-preview" src={values.image ?? ''} alt="" hidden={!values.image} />
+        <div class="actions">
+          <input id="cover-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
+          <button type="button" class="btn-quiet" id="cover-remove" hidden={!values.image}>Remove picture</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="body">Article</label>
+      <div class="toolbar" role="toolbar" aria-label="Formatting">
+        <button type="button" class="btn-quiet" data-wrap="**" title="Bold"><strong>B</strong></button>
+        <button type="button" class="btn-quiet" data-wrap="*" title="Italic"><em>I</em></button>
+        <button type="button" class="btn-quiet" data-line="## ">Heading</button>
+        <button type="button" class="btn-quiet" data-line="- ">List</button>
+        <button type="button" class="btn-quiet" data-line="> ">Quote</button>
+        <button type="button" class="btn-quiet" data-link>Link</button>
+        <button type="button" class="btn-quiet" data-picture>Picture</button>
+        <input type="file" id="body-file" accept="image/jpeg,image/png,image/webp,image/gif" hidden />
+        <span class="spacer"></span>
+        <button type="button" class="btn-quiet" id="toggle-preview" aria-pressed="false">Preview</button>
+      </div>
+      <textarea id="body" name="body" rows="22" spellcheck="true">{values.body}</textarea>
+      <div id="preview" class="preview" hidden></div>
+      <p class="hint" id="upload-status" role="status"></p>
+    </div>
+
+    <label class="check field"><input type="checkbox" name="featured" checked={values.featured} /> Feature at the top of the Intelligence page</label>
+
+    <div class="actions bar">
+      {live ? (
+        <>
+          <button class="btn btn-ember" name="action" value="save" type="submit">Save changes</button>
+          <button class="btn btn-outline" name="action" value="unpublish" type="submit">Unpublish</button>
+        </>
+      ) : (
+        <>
+          <button class="btn btn-ember" name="action" value="publish" type="submit">Publish</button>
+          <button class="btn btn-outline" name="action" value="save" type="submit">Save draft</button>
+        </>
+      )}
+      {existing && <button class="btn btn-danger" name="action" value="delete" type="submit" formnovalidate data-confirm="Delete this article for good?">Delete</button>}
+    </div>
+  </form>
+</Admin>
+
+<script>
+  const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+  const body = $<HTMLTextAreaElement>('#body');
+  const status = $('#upload-status');
+
+  // Shrinks large photos in the browser before upload, so pages stay fast.
+  async function shrink(file: File): Promise<Blob> {
+    if (file.type === 'image/gif') return file;
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+    if (scale === 1 && file.size < 600_000) return file;
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext('2d')!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob ?? file), 'image/jpeg', 0.86));
+  }
+
+  async function upload(file: File): Promise<string | null> {
+    status.textContent = 'Uploading picture…';
+    try {
+      const data = new FormData();
+      data.append('file', await shrink(file), file.name);
+      const response = await fetch('/api/admin/upload', { method: 'POST', body: data });
+      const result = await response.json().catch(() => ({ error: 'The upload failed.' }));
+      if (!response.ok) throw new Error(result.error);
+      status.textContent = 'Picture uploaded.';
+      return result.url;
+    } catch (error) {
+      status.textContent = error instanceof Error && error.message ? error.message : 'The upload failed.';
+      return null;
+    }
+  }
+
+  function insert(before: string, after = '', fallback = '') {
+    const { selectionStart: start, selectionEnd: end, value } = body;
+    const selected = value.slice(start, end) || fallback;
+    body.value = value.slice(0, start) + before + selected + after + value.slice(end);
+    body.focus();
+    body.setSelectionRange(start + before.length, start + before.length + selected.length);
+    dirty = true;
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-wrap]').forEach((b) => b.addEventListener('click', () => insert(b.dataset.wrap!, b.dataset.wrap!, 'text')));
+  document.querySelectorAll<HTMLButtonElement>('[data-line]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const lineStart = body.value.lastIndexOf('\n', body.selectionStart - 1) + 1;
+      body.setSelectionRange(lineStart, lineStart);
+      insert(b.dataset.line!);
+    })
+  );
+  $('[data-link]').addEventListener('click', () => {
+    const url = prompt('Link address', 'https://');
+    if (url) insert('[', `](${url})`, 'link text');
+  });
+
+  const bodyFile = $<HTMLInputElement>('#body-file');
+  $('[data-picture]').addEventListener('click', () => bodyFile.click());
+  bodyFile.addEventListener('change', async () => {
+    const file = bodyFile.files?.[0];
+    bodyFile.value = '';
+    if (!file) return;
+    const url = await upload(file);
+    if (url) insert(`\n![`, `](${url})\n`, 'Describe the picture');
+  });
+
+  const image = $<HTMLInputElement>('#image');
+  const coverFile = $<HTMLInputElement>('#cover-file');
+  const coverPreview = $<HTMLImageElement>('#cover-preview');
+  const coverRemove = $('#cover-remove');
+  function setCover(url: string) {
+    image.value = url;
+    coverPreview.src = url;
+    coverPreview.hidden = coverRemove.hidden = !url;
+    dirty = true;
+  }
+  coverFile.addEventListener('change', async () => {
+    const file = coverFile.files?.[0];
+    coverFile.value = '';
+    if (!file) return;
+    const url = await upload(file);
+    if (url) setCover(url);
+  });
+  coverRemove.addEventListener('click', () => setCover(''));
+
+  const preview = $('#preview');
+  const toggle = $('#toggle-preview');
+  toggle.addEventListener('click', async () => {
+    const show = preview.hidden;
+    if (show) {
+      const response = await fetch('/api/admin/preview', { method: 'POST', body: body.value });
+      preview.innerHTML = response.ok ? await response.text() : '<p>The preview could not be loaded.</p>';
+    }
+    preview.hidden = !show;
+    body.hidden = show;
+    toggle.setAttribute('aria-pressed', String(show));
+    toggle.textContent = show ? 'Edit' : 'Preview';
+  });
+
+  // Warn before leaving with unsaved changes.
+  let dirty = false;
+  const form = $<HTMLFormElement>('#article');
+  form.addEventListener('input', () => (dirty = true));
+  form.addEventListener('submit', (event) => {
+    const message = (event.submitter as HTMLElement | null)?.dataset.confirm;
+    if (message && !confirm(message)) return event.preventDefault();
+    dirty = false;
+  });
+  window.addEventListener('beforeunload', (event) => { if (dirty) event.preventDefault(); });
+</script>
+
+<style>
+  form { max-width: 860px; }
+  .cover img { max-width: 320px; max-height: 200px; object-fit: cover; margin-bottom: 10px; border: 1px solid var(--mist); }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; background: var(--sand); border: 1px solid var(--graphite); border-bottom: 0; }
+  .toolbar .spacer { flex: 1; }
+  .toolbar [aria-pressed='true'] { border-color: var(--carbon); background: var(--paper); }
+  #body { font-family: var(--mono); font-size: 14px; }
+  .preview { border: 1px solid var(--graphite); background: #fff; padding: 20px 24px; min-height: 300px; font-family: var(--serif); font-size: 18px; line-height: 1.5; }
+  .preview :global(p), .preview :global(ul), .preview :global(ol), .preview :global(blockquote) { margin: 0 0 16px; }
+  .preview :global(h2) { font-size: 24px; margin: 26px 0 8px; }
+  .preview :global(h3) { font-size: 20px; margin: 22px 0 8px; }
+  .preview :global(a) { color: var(--ember); text-decoration: underline; }
+  .preview :global(blockquote) { border-left: 4px solid var(--ember); background: #f6e3d6; padding: 12px 20px; font-style: italic; }
+  .preview :global(img) { margin-block: 18px; }
+  .bar { border-top: 1px solid var(--mist); padding-top: 20px; margin-top: 8px; }
+  .bar .btn-danger { margin-left: auto; }
+</style>

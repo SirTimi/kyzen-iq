@@ -1,0 +1,39 @@
+---
+// Shown until the database and the admin password are set in Vercel.
+// It lists steps only; it never shows a secret.
+import Admin from '../../layouts/Admin.astro';
+import { adminConfigured, MIN_PASSWORD_LENGTH } from '../../lib/auth';
+import { dbConfigured } from '../../lib/db';
+export const prerender = false;
+
+const hasDb = dbConfigured();
+const hasPassword = adminConfigured();
+if (hasDb && hasPassword) return Astro.redirect('/admin');
+---
+<Admin title="Set up" bare>
+  <h1>Finish setting up the admin</h1>
+  <p>Two one-time steps in Vercel, then the admin opens here.</p>
+  <ol class="steps">
+    <li class:list={{ done: hasDb }}>
+      <strong>{hasDb ? 'Done: database connected.' : 'Add a database.'}</strong>
+      {!hasDb && <span>In Vercel, open the kyzen-iq project, go to <em>Storage</em>, choose <em>Create Database</em>, pick <em>Neon (Postgres)</em> and connect it to this project with the default settings.</span>}
+    </li>
+    <li class:list={{ done: hasPassword }}>
+      <strong>{hasPassword ? 'Done: admin password set.' : 'Choose your admin password.'}</strong>
+      {!hasPassword && <span>In the project, go to <em>Settings</em>, then <em>Environment Variables</em>. Add one named <code>ADMIN_PASSWORD</code> with a password of at least {MIN_PASSWORD_LENGTH} characters. Keep it out of chat and email.</span>}
+    </li>
+    <li>
+      <strong>Redeploy.</strong>
+      <span>Go to <em>Deployments</em>, open the menu on the newest one and choose <em>Redeploy</em>. Then reload this page.</span>
+    </li>
+  </ol>
+  <p class="muted small">Until then, the earlier article editor still works at <a href="/admin/articles/index.html">/admin/articles/</a>.</p>
+</Admin>
+
+<style>
+  .steps { padding-left: 22px; margin: 20px 0; display: grid; gap: 16px; }
+  .steps strong { display: block; }
+  .steps .done { color: var(--graphite); }
+  code { font-family: var(--mono); background: var(--sand); padding: 1px 5px; }
+  a { text-decoration: underline; }
+</style>

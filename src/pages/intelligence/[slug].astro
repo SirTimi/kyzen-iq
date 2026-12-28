@@ -1,22 +1,44 @@
 ---
-// One page per published article written in the editor at /admin/articles/.
+// One page per published article. Articles written in /admin come from the
+// database; articles saved as files by the earlier editor come from
+// src/content/articles. A signed-in admin can open a draft with ?preview=1.
 import { Image } from 'astro:assets';
-import { render } from 'astro:content';
+import { getEntry, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Signup from '../../components/Signup.astro';
-import { getPublishedArticles, formatDate } from '../../data/articles';
+import { formatDate, PAGE_CACHE } from '../../data/articles';
+import { getArticleBySlug, renderMarkdown } from '../../lib/articles';
+import { isAdmin } from '../../lib/auth';
+import { dbConfigured } from '../../lib/db';
 
-export async function getStaticPaths() {
-  const articles = await getPublishedArticles();
-  return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
+export const prerender = false;
+
+const slug = Astro.params.slug ?? '';
+const preview = Astro.url.searchParams.has('preview') && isAdmin(Astro.cookies);
+const notFound = () => new Response('Page not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+
+let title = '', summary = '', category = '', date = new Date();
+let image: string | ImageMetadata | undefined;
+let html = '';
+let Content: Awaited<ReturnType<typeof render>>['Content'] | undefined;
+
+const stored = dbConfigured() && /^[a-z0-9-]+$/.test(slug) ? await getArticleBySlug(slug) : undefined;
+if (stored && (stored.published || preview)) {
+  ({ title, summary, category, date } = stored);
+  image = stored.image ?? undefined;
+  html = renderMarkdown(stored.body);
+} else {
+  const entry = await getEntry('articles', slug);
+  if (!entry || entry.data.draft) return notFound();
+  ({ title, summary, category, date, image } = entry.data);
+  ({ Content } = await render(entry));
 }
-
-const { article } = Astro.props;
-const { title, summary, category, date, image } = article.data;
-const { Content } = await render(article);
+const draft = Boolean(stored && !stored.published);
+Astro.response.headers.set('Cache-Control', preview ? 'no-store' : PAGE_CACHE);
 ---
 <Base title={`${title} | KyzenIQ Intelligence`} description={summary}>
-  {image && <Image class="banner" src={image} alt="" loading="eager" widths={[1024, 2048]} sizes="100vw" />}
+  {draft && <p class="draft-bar" role="status">Draft preview. Only you can see this page.</p>}
+  {typeof image === 'string' ? <img class="banner" src={image} alt="" /> : image && <Image class="banner" src={image} alt="" loading="eager" widths={[1024, 2048]} sizes="100vw" />}
 
   <article class="brief">
     <header class="brief-head">
@@ -26,7 +48,7 @@ const { Content } = await render(article);
       <p class="date"><time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time></p>
     </header>
 
-    <div class="body"><Content /></div>
+    <div class="body">{Content ? <Content /> : <Fragment set:html={html} />}</div>
 
     <section class="loop">
       <div>
@@ -39,6 +61,7 @@ const { Content } = await render(article);
 </Base>
 
 <style>
+  .draft-bar { background: var(--carbon); color: var(--paper); font-family: var(--sans); font-size: 14px; text-align: center; padding: 8px; }
   :global(.banner) { width: 100%; height: clamp(160px, 22vw, 300px); object-fit: cover; }
   .brief { max-width: 780px; margin-inline: auto; padding-inline: var(--gutter); }
   .brief-head { padding-top: 22px; }

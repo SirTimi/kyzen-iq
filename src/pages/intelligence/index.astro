@@ -4,14 +4,17 @@ import Base from '../../layouts/Base.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import Signup from '../../components/Signup.astro';
 import { featured, intelligenceGrid } from '../../data/placeholder-content';
-import { getPublishedArticles, articleHref } from '../../data/articles';
+import { getPublishedArticles, articleHref, PAGE_CACHE } from '../../data/articles';
+
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', PAGE_CACHE);
 import hero from '../../assets/images/intel-hero.jpg';
 const tabs = ['All', 'Briefs', 'Protocols', 'Perspectives', 'Field Notes'];
 
 // Published articles from the editor replace the placeholders as soon as
 // there is one. The lead is the article marked as featured, or the newest.
 const published = await getPublishedArticles();
-const lead = published.find((a) => a.data.featured) ?? published[0];
+const lead = published.find((a) => a.featured) ?? published[0];
 const rest = published.filter((a) => a !== lead);
 ---
 <Base title="KyzenIQ Intelligence: Understand what’s changing" description="Useful insights on technology, AI, business and the future, with an African perspective for a global audience." footer="light" newsletterLabel="Get our latest insights.">
@@ -31,19 +34,23 @@ const rest = published.filter((a) => a !== lead);
 
     {lead ? (
       <>
-        <article class="feature" data-category={lead.data.category}>
-          {lead.data.image && <a href={articleHref(lead.id)}><Image src={lead.data.image} alt="" widths={[700, 1054]} sizes="(max-width: 860px) 100vw, 55vw" /></a>}
+        <article class="feature" data-category={lead.category}>
+          {lead.image && (
+            <a href={articleHref(lead.slug)}>
+              {typeof lead.image === 'string' ? <img src={lead.image} alt="" /> : <Image src={lead.image} alt="" widths={[700, 1054]} sizes="(max-width: 860px) 100vw, 55vw" />}
+            </a>
+          )}
           <div>
-            <span class="label ember">{lead.data.category}</span>
-            <h2 class="h-lg"><a href={articleHref(lead.id)}>{lead.data.title}</a></h2>
-            <p>{lead.data.summary}</p>
-            <a class="arrow-link" href={articleHref(lead.id)}>Read article</a>
+            <span class="label ember">{lead.category}</span>
+            <h2 class="h-lg"><a href={articleHref(lead.slug)}>{lead.title}</a></h2>
+            <p>{lead.summary}</p>
+            <a class="arrow-link" href={articleHref(lead.slug)}>Read article</a>
           </div>
         </article>
         <section class="card-grid grid">
           {rest.map((a) => (
-            <div data-category={a.data.category}>
-              <ArticleCard category={a.data.category} title={a.data.title} summary={a.data.summary} image={a.data.image} href={articleHref(a.id)} emberLabel />
+            <div data-category={a.category}>
+              <ArticleCard category={a.category} title={a.title} summary={a.summary} image={a.image} href={articleHref(a.slug)} emberLabel />
             </div>
           ))}
         </section>

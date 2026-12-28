@@ -105,6 +105,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .arrow-link.bare { font-size: 0; gap: 0; }
 .arrow-link.bare::after { width: 28px; height: 16px; }
 
+/* Hidden field that only bots fill in */
+.hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
 /* Email signup */
 .signup { display: flex; width: 100%; }
 .signup input {

@@ -1,0 +1,36 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { ipKey, isAdmin, passwordMatches, signIn } from '../../lib/auth';
+import { rateLimit } from '../../lib/db';
+export const prerender = false;
+
+if (isAdmin(Astro.cookies)) return Astro.redirect('/admin');
+
+let error = '';
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  // Five tries per address every 15 minutes.
+  const allowed = await rateLimit(`login:${ipKey(Astro.clientAddress)}`, 5, 900);
+  if (!allowed) {
+    error = 'Too many tries. Wait 15 minutes and try again.';
+    Astro.response.status = 429;
+  } else if (passwordMatches(String(form.get('password') ?? ''))) {
+    signIn(Astro.cookies, Astro.url.protocol === 'https:');
+    return Astro.redirect('/admin');
+  } else {
+    error = 'That password is not right.';
+    Astro.response.status = 401;
+  }
+}
+---
+<Admin title="Sign in" bare>
+  <h1>Sign in</h1>
+  {error && <p class="notice error" role="alert">{error}</p>}
+  <form method="post">
+    <div class="field">
+      <label for="password">Admin password</label>
+      <input id="password" name="password" type="password" required autofocus autocomplete="current-password" />
+    </div>
+    <button class="btn btn-ember" type="submit">Sign in</button>
+  </form>
+</Admin>
