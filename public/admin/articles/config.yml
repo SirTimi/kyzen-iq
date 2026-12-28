@@ -1,0 +1,59 @@
+# Settings for the article editor at /admin/articles/.
+# Saving in the editor commits to the main branch of this repository, and
+# Vercel then rebuilds the site. Only people with write access to the
+# repository can sign in.
+backend:
+  name: github
+  repo: SirTimi/kyzen-iq
+  branch: main
+  commit_messages:
+    create: 'Add article: {{slug}}'
+    update: 'Update article: {{slug}}'
+    delete: 'Delete article: {{slug}}'
+    uploadMedia: 'Upload {{path}}'
+    deleteMedia: 'Delete {{path}}'
+
+app_title: KyzenIQ articles
+site_url: https://kyzen-iq.vercel.app
+display_url: https://kyzen-iq.vercel.app
+logo:
+  src: /favicon.png
+
+# Fallback folder for uploads. Article pictures do not use it: each article
+# keeps its pictures in its own folder (see the collection below).
+media_folder: public/uploads
+public_folder: /uploads
+
+# Leave empty optional fields (such as Picture) out of the saved file.
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: articles
+    label: Articles
+    label_singular: Article
+    # Each article is a folder: src/content/articles/<slug>/index.md with its
+    # pictures beside it, so Astro can resize them at build time.
+    folder: src/content/articles
+    path: '{{slug}}/index'
+    media_folder: ''
+    public_folder: ''
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{title}}'
+    summary: '{{title}} ({{category}})'
+    sortable_fields: [date, title]
+    fields:
+      - { name: title, label: Title, widget: string }
+      - { name: summary, label: Summary, widget: text, hint: 'One or two sentences. Shown on article cards and under the headline.' }
+      - name: category
+        label: Type
+        widget: select
+        options: [Briefs, Protocols, Perspectives, Field Notes]
+        default: Briefs
+      - { name: date, label: Date, widget: datetime, time_format: false, format: 'YYYY-MM-DD' }
+      - { name: image, label: Picture, widget: image, required: false, choose_url: false, hint: 'Shown on the card and at the top of the article.' }
+      - { name: featured, label: 'Feature at the top of Intelligence', widget: boolean, default: false, required: false }
+      - { name: draft, label: 'Draft (keep off the site)', widget: boolean, default: true, required: false, hint: 'Turn off to publish. Drafts are hidden on the site, but the repository is public, so the file can still be read on GitHub.' }
+      - { name: body, label: Body, widget: markdown }

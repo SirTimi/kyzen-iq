@@ -4,8 +4,15 @@ import Base from '../../layouts/Base.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import Signup from '../../components/Signup.astro';
 import { featured, intelligenceGrid } from '../../data/placeholder-content';
+import { getPublishedArticles, articleHref } from '../../data/articles';
 import hero from '../../assets/images/intel-hero.jpg';
 const tabs = ['All', 'Briefs', 'Protocols', 'Perspectives', 'Field Notes'];
+
+// Published articles from the editor replace the placeholders as soon as
+// there is one. The lead is the article marked as featured, or the newest.
+const published = await getPublishedArticles();
+const lead = published.find((a) => a.data.featured) ?? published[0];
+const rest = published.filter((a) => a !== lead);
 ---
 <Base title="KyzenIQ Intelligence: Understand what’s changing" description="Useful insights on technology, AI, business and the future, with an African perspective for a global audience." footer="light" newsletterLabel="Get our latest insights.">
   <div class="wrap">
@@ -22,19 +29,41 @@ const tabs = ['All', 'Briefs', 'Protocols', 'Perspectives', 'Field Notes'];
       {tabs.map((t, i) => <button type="button" data-filter={t} class:list={{ active: i === 0 }} aria-pressed={i === 0}>{t}</button>)}
     </div>
 
-    <article class="feature" data-category="Briefs">
-      <a href={featured.href}><Image src={featured.image} alt="" widths={[700, 1054]} sizes="(max-width: 860px) 100vw, 55vw" /></a>
-      <div>
-        <span class="label ember">{featured.category}</span>
-        <h2 class="h-lg"><a href={featured.href}>{featured.title}</a></h2>
-        <p>{featured.summary}</p>
-        <a class="arrow-link" href={featured.href}>Read brief</a>
-      </div>
-    </article>
-
-    <section class="card-grid grid">
-      {intelligenceGrid.map((a) => <div data-category={a.category}><ArticleCard {...a} emberLabel /></div>)}
-    </section>
+    {lead ? (
+      <>
+        <article class="feature" data-category={lead.data.category}>
+          {lead.data.image && <a href={articleHref(lead.id)}><Image src={lead.data.image} alt="" widths={[700, 1054]} sizes="(max-width: 860px) 100vw, 55vw" /></a>}
+          <div>
+            <span class="label ember">{lead.data.category}</span>
+            <h2 class="h-lg"><a href={articleHref(lead.id)}>{lead.data.title}</a></h2>
+            <p>{lead.data.summary}</p>
+            <a class="arrow-link" href={articleHref(lead.id)}>Read article</a>
+          </div>
+        </article>
+        <section class="card-grid grid">
+          {rest.map((a) => (
+            <div data-category={a.data.category}>
+              <ArticleCard category={a.data.category} title={a.data.title} summary={a.data.summary} image={a.data.image} href={articleHref(a.id)} emberLabel />
+            </div>
+          ))}
+        </section>
+      </>
+    ) : (
+      <>
+        <article class="feature" data-category="Briefs">
+          <a href={featured.href}><Image src={featured.image} alt="" widths={[700, 1054]} sizes="(max-width: 860px) 100vw, 55vw" /></a>
+          <div>
+            <span class="label ember">{featured.category}</span>
+            <h2 class="h-lg"><a href={featured.href}>{featured.title}</a></h2>
+            <p>{featured.summary}</p>
+            <a class="arrow-link" href={featured.href}>Read brief</a>
+          </div>
+        </article>
+        <section class="card-grid grid">
+          {intelligenceGrid.map((a) => <div data-category={a.category}><ArticleCard {...a} emberLabel /></div>)}
+        </section>
+      </>
+    )}
   </div>
 
   <section class="informed">
@@ -80,6 +109,7 @@ const tabs = ['All', 'Briefs', 'Protocols', 'Perspectives', 'Field Notes'];
 
   .feature { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: center; padding-block: 30px; border-bottom: 1px solid var(--carbon); }
   .feature[hidden] { display: none; }
+  .feature > div:only-child { grid-column: 1 / -1; }
   .feature :global(img) { width: 100%; aspect-ratio: 19 / 10; object-fit: cover; }
   .feature .label { font-weight: 500; letter-spacing: 0.12em; }
   .feature h2 { margin: 12px 0 16px; }

@@ -4,6 +4,13 @@ import Base from '../layouts/Base.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import Signup from '../components/Signup.astro';
 import { homeLatest } from '../data/placeholder-content';
+import { getPublishedArticles, articleHref, formatDate } from '../data/articles';
+
+// The three newest published articles replace the placeholders once any exist.
+const published = (await getPublishedArticles()).slice(0, 3);
+const latest = published.length
+  ? published.map((a) => ({ category: a.data.category, date: formatDate(a.data.date), title: a.data.title, summary: a.data.summary, image: a.data.image, href: articleHref(a.id) }))
+  : homeLatest;
 import hero from '../assets/images/home-hero.jpg';
 import intel from '../assets/images/home-intelligence.jpg';
 ---
@@ -58,7 +65,7 @@ import intel from '../assets/images/home-intelligence.jpg';
       <a class="arrow-link small" href="/intelligence/">View all intelligence</a>
     </div>
     <div class="card-grid">
-      {homeLatest.map((a) => <ArticleCard {...a} />)}
+      {latest.map((a) => <ArticleCard {...a} />)}
     </div>
   </section>
 
