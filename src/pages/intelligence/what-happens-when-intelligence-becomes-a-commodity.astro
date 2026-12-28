@@ -1,0 +1,163 @@
+---
+// SAMPLE BRIEF. Placeholder article from the design mockup, not published
+// KyzenIQ research. Replace the copy, chart and source links before launch.
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Signup from '../../components/Signup.astro';
+import { related } from '../../data/placeholder-content';
+import hero from '../../assets/images/brief-hero.jpg';
+
+const sections = [
+  { id: 'signal', title: 'The Signal', body: 'The cost of intelligence is falling, and access is widening. What was once a scarce and expensive capability is rapidly becoming a widely available input. The key question now is no longer who can access powerful AI, but who can turn it into something genuinely useful.' },
+  { id: 'context', title: 'The Context', body: 'AI has moved from a specialised resource to a more common, affordable capability, available through a growing range of models, platforms and tools. As access expands, the advantages once tied to simply having AI are being eroded. With the technology itself becoming more standard, differentiation is increasingly shaped by the quality of the problem, the design of the solution and the ability to deliver real value in context.' },
+  { id: 'significance', title: 'The Significance', body: 'When intelligence becomes a commodity, the centre of value shifts. The advantage is no longer in owning the intelligence, but in applying it with clarity, domain understanding and a focus on real outcomes. This is a significant mindset change for organisations, from acquiring capability to building the ability to use it well.', chart: true },
+  { id: 'implications', title: 'The Implications', body: 'The implications are practical and strategic. Organisations will need to invest less in just obtaining AI and more in the surrounding capabilities: understanding the problem, redesigning workflows, integrating AI into real operations and building the skills and judgment to use it responsibly. Execution, not access, will be the differentiator.' },
+  { id: 'outlook', title: 'The Outlook', body: 'As AI continues to become more affordable and widespread, we can expect a more application-led phase of innovation. The most meaningful progress is likely to come from focused, disciplined use cases that solve real problems, create measurable value and fit the realities of the people and markets they serve.' },
+];
+const sources = ['The application era of AI: from capability to outcomes', 'Designing useful AI in real-world contexts'];
+---
+<Base title="What happens when intelligence becomes a commodity? | KyzenIQ Intelligence" description="As AI becomes cheaper and more accessible, the real shift is not in access to intelligence, but in how well it is applied to solve meaningful problems.">
+  <Image class="banner" src={hero} alt="" loading="eager" widths={[1024, 2048]} sizes="100vw" />
+
+  <article class="brief">
+    <header class="brief-head">
+      <p class="crumbs"><a href="/intelligence/">Intelligence</a><span>/</span><a class="current" href="/intelligence/">Kyzen Briefs</a></p>
+      <span class="badge">Sample brief</span>
+      <h1>What happens when intelligence becomes a commodity?</h1>
+      <p class="deck italic">As AI becomes cheaper and more accessible, the real shift is not in access to intelligence, but in how well it is applied to solve meaningful problems.</p>
+    </header>
+
+    <div class="cols">
+      <nav class="toc" aria-label="On this brief">
+        <span class="label">On this brief</span>
+        {sections.map((s, i) => <a href={`#${s.id}`} class:list={{ active: i === 0 }}>{s.title}</a>)}
+      </nav>
+
+      <div class="body">
+        {sections.map((s) => (
+          <section id={s.id}>
+            <h2>{s.title}</h2>
+            <p>{s.body}</p>
+            {s.chart && (
+              <figure class="chart">
+                <figcaption><strong>The shift in value: from access to application</strong>A conceptual view of where value tends to sit as intelligence becomes more accessible.</figcaption>
+                <svg viewBox="0 0 600 150" role="img" aria-label="Conceptual chart: value from access falls while value from application rises as the AI landscape matures.">
+                  <path d="M52 8v124h430" fill="none" stroke="#191919" stroke-width="1.2" />
+                  <path d="M48 13l4-6 4 6M477 128l6 4-6 4" fill="none" stroke="#191919" stroke-width="1.2" />
+                  <path d="M58 28C200 28 300 115 480 118" fill="none" stroke="#8a8a86" stroke-width="2" />
+                  <path d="M58 120C240 120 320 18 480 16" fill="none" stroke="#ef4923" stroke-width="2" />
+                  <text x="10" y="64" class="t">Relative</text><text x="10" y="75" class="t">value</text>
+                  <text x="268" y="146" class="t" text-anchor="middle">Maturity of the AI landscape</text>
+                  <text x="494" y="10" class="t b">Value from</text><text x="494" y="22" class="t b">application</text>
+                  <text x="494" y="33" class="t">(use, integration,</text><text x="494" y="44" class="t">real-world impact)</text>
+                  <text x="494" y="88" class="t b">Value from</text><text x="494" y="100" class="t b">access</text>
+                  <text x="494" y="111" class="t">(having the capability,</text><text x="494" y="122" class="t">raw availability)</text>
+                </svg>
+              </figure>
+            )}
+          </section>
+        ))}
+
+        <aside class="takeaway">
+          <h3>The takeaway</h3>
+          <p class="italic">As intelligence becomes a commodity, lasting value will come from how well it is applied, not simply from having access to it.</p>
+        </aside>
+      </div>
+    </div>
+
+    <div class="cols sources">
+      <span class="label">Source links</span>
+      <div>
+        <p>Further reading and relevant perspectives:</p>
+        <!-- Placeholder titles from the mockup. Add real sources and URLs. -->
+        <ul>{sources.map((s) => <li><span>{s}</span></li>)}</ul>
+      </div>
+    </div>
+
+    <section class="related">
+      <h2>Related reading</h2>
+      <div class="related-grid">
+        {related.map((r) => (
+          <div class="rel">
+            <Image src={r.image} alt="" widths={[300]} />
+            <div>
+              <span class="label ember">{r.category}</span>
+              <h3>{r.title}</h3>
+              <p>{r.summary}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="loop">
+      <div>
+        <h2>Stay in the loop.</h2>
+        <p class="italic">Thoughtful briefs on AI, products and innovation, from Africa to the world.</p>
+      </div>
+      <Signup id="brief-loop" placeholder="Enter your email" gap />
+    </section>
+  </article>
+</Base>
+
+<style>
+  :global(.banner) { width: 100%; height: clamp(160px, 22vw, 300px); object-fit: cover; }
+  .brief { max-width: 1020px; margin-inline: auto; padding-inline: var(--gutter); }
+  .brief-head { padding-top: 22px; padding-left: 20px; }
+  .crumbs { font-family: var(--sans); font-size: 15px; font-weight: 500; display: flex; gap: 12px; color: var(--graphite); }
+  .crumbs .current { color: var(--ember); font-weight: 600; }
+  .badge { display: inline-block; margin-top: 16px; padding: 4px 8px; background: #fbd9cb; color: var(--ember); font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
+  h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(34px, 5vw, 54px); letter-spacing: -0.02em; line-height: 0.98; margin-top: 10px; max-width: 15.5em; }
+  .deck { font-size: clamp(19px, 2.1vw, 23px); line-height: 1.25; color: var(--graphite); margin-top: 16px; max-width: 30em; }
+
+  .cols { display: grid; grid-template-columns: 170px 1fr; gap: 28px; margin-top: 30px; padding-left: 14px; }
+  .toc { position: sticky; top: 20px; align-self: start; display: flex; flex-direction: column; border-top: 1px solid var(--mist); padding-top: 12px; font-family: var(--sans); font-size: 15px; }
+  .toc .label { font-family: var(--sans); font-weight: 700; font-size: 11px; letter-spacing: 0.2em; color: var(--graphite); margin-bottom: 12px; }
+  .toc a { padding: 6px 10px; border-left: 3px solid transparent; margin-bottom: 4px; }
+  .toc a.active, .toc a:hover { border-left-color: var(--ember); }
+  .toc a.active { font-weight: 600; }
+
+  .body section { margin-bottom: 18px; scroll-margin-top: 20px; }
+  .body h2 { font-size: 27px; letter-spacing: -0.01em; margin-bottom: 6px; }
+  .body p { font-size: 17px; line-height: 1.3; }
+
+  .chart { margin: 20px 0 0 -6px; background: var(--sand); padding: 14px 20px 10px; }
+  .chart figcaption { font-family: var(--sans); font-size: 13.5px; }
+  .chart figcaption strong { display: block; font-size: 18px; letter-spacing: -0.01em; }
+  .chart svg { width: 100%; height: auto; margin-top: 6px; }
+  .chart :global(.t) { font-family: var(--sans); font-size: 9.5px; fill: var(--carbon); }
+  .chart :global(.b) { font-weight: 700; font-size: 11px; }
+
+  .takeaway { background: #f6e3d6; border-left: 4px solid var(--ember); padding: 10px 28px 14px; margin: 24px 0 0 -6px; }
+  .takeaway h3 { font-size: 20px; letter-spacing: -0.01em; }
+  .takeaway p { font-size: 18.5px; line-height: 1.25; margin-top: 4px; max-width: 32em; }
+
+  .sources { border-block: 1px solid var(--mist); padding-block: 10px 14px; margin-top: 18px; }
+  .sources .label { font-family: var(--sans); font-weight: 700; font-size: 11px; letter-spacing: 0.2em; color: var(--graphite); align-self: start; margin-top: 6px; }
+  .sources p, .sources li { font-family: var(--sans); font-size: 14px; }
+  .sources ul { margin: 8px 0 0; padding-left: 20px; }
+  .sources li { margin-top: 4px; }
+  .sources li::marker { color: var(--ember); }
+  .sources li span { text-decoration: underline; text-underline-offset: 2px; }
+
+  .related { padding-top: 12px; }
+  .related h2, .loop h2 { font-size: 28px; letter-spacing: -0.02em; }
+  .related-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 10px; }
+  .rel { display: grid; grid-template-columns: 42% 1fr; gap: 14px; background: var(--sand); padding: 10px 14px 10px 18px; align-items: start; }
+  .rel :global(img) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .rel .label { font-family: var(--sans); font-weight: 700; font-size: 10px; letter-spacing: 0.16em; }
+  .rel h3 { font-family: var(--serif); font-size: 18px; letter-spacing: 0; line-height: 1.1; margin: 4px 0 8px; }
+  .rel p { font-family: var(--sans); font-size: 12.5px; color: var(--graphite); line-height: 1.3; }
+
+  .loop { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; background: var(--stone); padding: 18px 40px 18px 34px; margin: 22px -14px 10px; }
+  .loop p { font-size: 18px; line-height: 1.2; max-width: 15.5em; }
+  .loop :global(.signup input) { border-color: var(--mist); }
+  .loop :global(.signup .btn) { padding-inline: 40px; }
+
+  @media (max-width: 860px) {
+    .cols, .related-grid, .loop { grid-template-columns: 1fr; }
+    .toc { position: static; }
+    .brief-head, .cols { padding-left: 0; }
+    .loop { margin-inline: 0; padding: 20px; }
+  }
+</style>

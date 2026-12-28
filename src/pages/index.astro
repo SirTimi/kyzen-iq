@@ -1,0 +1,134 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import Signup from '../components/Signup.astro';
+import { homeLatest } from '../data/placeholder-content';
+import hero from '../assets/images/home-hero.jpg';
+import intel from '../assets/images/home-intelligence.jpg';
+---
+<Base title="KyzenIQ: A better way to think, work and build" description="We create useful knowledge and purpose-built technology for people who want to operate better." footer="light">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1 class="h-hero">A better way to think, work and build.</h1>
+        <p class="lede">We create useful knowledge and purpose-built technology for people who want to operate better.</p>
+        <div class="actions">
+          <a class="btn btn-ember" href="/intelligence/">Explore Intelligence</a>
+          <a class="btn btn-outline" href="/products/">Explore Products</a>
+        </div>
+      </div>
+      <Image class="hero-img" src={hero} alt="" loading="eager" widths={[600, 968]} sizes="(max-width: 860px) 100vw, 50vw" />
+    </div>
+  </section>
+
+  <section class="split">
+    <div class="pane intel">
+      <div class="pane-copy">
+        <span class="label rule">Intelligence</span>
+        <h2 class="h-md">Research, analysis and ideas for what’s next.</h2>
+        <p>In-depth perspectives on technology, work and innovation, with a focused lens on Africa and the world.</p>
+        <a class="arrow-link" href="/intelligence/">Explore Intelligence</a>
+      </div>
+      <Image src={intel} alt="" widths={[318]} />
+    </div>
+    <div class="pane prod dark">
+      <div class="pane-copy">
+        <span class="label rule">Products</span>
+        <h2 class="h-md">Purpose-built software for real work.</h2>
+        <p>Practical, focused products that help individuals and teams work with greater clarity and control.</p>
+        <a class="arrow-link" href="/products/">Explore Products</a>
+      </div>
+      <div class="ui-mock" aria-hidden="true">
+        <div class="dots"><i></i><i></i><i></i></div>
+        <div class="ui-body">
+          <div class="ui-side"><b></b><b class="short"></b><b class="on"></b><b></b><b class="short"></b><b></b></div>
+          <div class="ui-main">
+            <b class="head"></b><b></b><b class="mid"></b><b class="short"></b>
+            <div class="bars"><i style="height:10%"></i><i style="height:28%"></i><i style="height:42%"></i><i style="height:58%"></i><i style="height:74%"></i><i style="height:86%"></i></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="latest wrap">
+    <div class="latest-head">
+      <h2 class="h-lg">Latest Intelligence</h2>
+      <a class="arrow-link small" href="/intelligence/">View all intelligence</a>
+    </div>
+    <div class="card-grid">
+      {homeLatest.map((a) => <ArticleCard {...a} />)}
+    </div>
+  </section>
+
+  <section class="philosophy dark">
+    <div class="wrap phil-grid">
+      <div>
+        <span class="label rule">Our philosophy</span>
+        <h2 class="h-md">Useful ideas.<br />Thoughtful technology.<br />A more capable world.</h2>
+      </div>
+      <p class="about">KyzenIQ is a research and software company born in Africa, building for a global audience. We combine clear thinking, deep context and carefully crafted technology to help people and organisations operate better.</p>
+      <div>
+        <span class="label rule">Stay in the loop</span>
+        <p class="loop">Get new research, perspectives and product updates from KyzenIQ.</p>
+        <Signup id="home-loop" />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { background: #f6f0e8; overflow: hidden; }
+  .hero-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: center; min-height: 520px; }
+  .hero-copy { padding-block: 64px; position: relative; z-index: 1; }
+  .hero-copy .lede { margin-top: 18px; max-width: 24em; }
+  .actions { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 34px; }
+  .hero-grid :global(.hero-img) { width: calc(100% + var(--gutter) + max(0px, (100vw - var(--wrap)) / 2)); max-width: none; height: 100%; max-height: 560px; object-fit: cover; object-position: left center; }
+
+  .split { display: grid; grid-template-columns: 1fr 1fr; }
+  .pane { display: grid; grid-template-columns: 1.45fr 1fr; gap: 24px; align-items: center; padding: 44px var(--gutter); }
+  .pane.intel { background: var(--sand); padding-left: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter))); }
+  .pane.prod { padding-right: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter))); }
+  .pane-copy h2 { margin-top: 18px; }
+  .pane-copy p { margin: 16px 0 18px; }
+  .pane.intel :global(img) { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+
+  .ui-mock { border: 1px solid #5a5a58; border-radius: 6px; background: #232323; aspect-ratio: 5 / 4; display: flex; flex-direction: column; }
+  .dots { display: flex; gap: 6px; padding: 12px; border-bottom: 1px solid #3a3a3a; }
+  .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--ember); }
+  .ui-body { flex: 1; display: grid; grid-template-columns: 30% 1fr; }
+  .ui-side { background: #2c2c2c; padding: 14px 10px; display: flex; flex-direction: column; gap: 12px; }
+  .ui-main { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .ui-mock b { display: block; height: 4px; width: 80%; background: #5c5c5a; border-radius: 1px; }
+  .ui-mock b.short { width: 50%; }
+  .ui-mock b.mid { width: 65%; }
+  .ui-mock b.head { width: 34%; height: 5px; background: #b9b8b2; margin-bottom: 6px; }
+  .ui-mock b.on { height: 14px; width: 100%; background: var(--ember); }
+  .bars { flex: 1; display: flex; align-items: flex-end; gap: 9px; margin-top: 8px; }
+  .bars i { flex: 1; background: #6f6f6c; }
+
+  .latest { padding-block: 44px 44px; }
+  .latest-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
+  .arrow-link.small { font-size: 15px; }
+
+  .philosophy { padding-block: 36px 44px; }
+  .phil-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; }
+  .phil-grid > * { padding-inline: 38px; border-left: 1px solid var(--graphite); }
+  .phil-grid > *:first-child { padding-left: 0; border-left: 0; }
+  .phil-grid > *:last-child { padding-right: 0; }
+  .phil-grid h2 { margin-top: 16px; font-size: clamp(24px, 2.5vw, 32px); }
+  .pane-copy h2 { font-size: clamp(24px, 2.5vw, 32px); }
+  .about { align-self: center; font-size: 16px; line-height: 1.5; }
+  .loop { margin: 14px 0 20px; }
+
+  @media (max-width: 860px) {
+    .hero-grid, .split, .phil-grid { grid-template-columns: 1fr; }
+    .hero-grid :global(.hero-img) { width: 100%; }
+    .hero-copy { padding-block: 40px 16px; }
+    .pane { grid-template-columns: 1fr; padding-inline: var(--gutter) !important; }
+    .pane.intel :global(img) { aspect-ratio: 16 / 9; }
+    .phil-grid > * { padding: 24px 0; border-left: 0; border-top: 1px solid var(--graphite); }
+    .phil-grid > *:first-child { border-top: 0; padding-top: 0; }
+  }
+</style>

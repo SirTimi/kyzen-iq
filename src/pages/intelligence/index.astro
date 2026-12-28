@@ -1,0 +1,103 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Signup from '../../components/Signup.astro';
+import { featured, intelligenceGrid } from '../../data/placeholder-content';
+import hero from '../../assets/images/intel-hero.jpg';
+const tabs = ['All', 'Briefs', 'Protocols', 'Perspectives', 'Field Notes'];
+---
+<Base title="KyzenIQ Intelligence: Understand what’s changing" description="Useful insights on technology, AI, business and the future, with an African perspective for a global audience." footer="light" newsletterLabel="Get our latest insights.">
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="kicker">KyzenIQ Intelligence</span>
+        <h1 class="h-xl">Understand what’s changing.</h1>
+        <p class="lede">Useful insights on technology, AI, business and the future, with an African perspective for a global audience.</p>
+      </div>
+      <Image class="hero-img" src={hero} alt="" loading="eager" widths={[600, 940]} sizes="(max-width: 860px) 100vw, 46vw" />
+    </section>
+
+    <div class="tabs" role="group" aria-label="Filter by type">
+      {tabs.map((t, i) => <button type="button" data-filter={t} class:list={{ active: i === 0 }} aria-pressed={i === 0}>{t}</button>)}
+    </div>
+
+    <article class="feature" data-category="Briefs">
+      <a href={featured.href}><Image src={featured.image} alt="" widths={[700, 1054]} sizes="(max-width: 860px) 100vw, 55vw" /></a>
+      <div>
+        <span class="label ember">{featured.category}</span>
+        <h2 class="h-lg"><a href={featured.href}>{featured.title}</a></h2>
+        <p>{featured.summary}</p>
+        <a class="arrow-link" href={featured.href}>Read brief</a>
+      </div>
+    </article>
+
+    <section class="card-grid grid">
+      {intelligenceGrid.map((a) => <div data-category={a.category}><ArticleCard {...a} emberLabel /></div>)}
+    </section>
+  </div>
+
+  <section class="informed">
+    <div class="wrap informed-grid">
+      <div>
+        <h2 class="h-lg">Stay informed.</h2>
+        <p class="italic">Get new briefs, protocols and perspectives from KyzenIQ Intelligence, straight to your inbox.</p>
+      </div>
+      <div><Signup id="informed" placeholder="Enter your email" button="carbon" gap /></div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.tabs button');
+  const items = document.querySelectorAll<HTMLElement>('[data-category]');
+  buttons.forEach((button) =>
+    button.addEventListener('click', () => {
+      const filter = button.dataset.filter;
+      buttons.forEach((b) => {
+        b.classList.toggle('active', b === button);
+        b.setAttribute('aria-pressed', String(b === button));
+      });
+      items.forEach((item) => {
+        item.hidden = filter !== 'All' && item.dataset.category !== filter;
+      });
+    })
+  );
+</script>
+
+<style>
+  .hero { display: grid; grid-template-columns: 1.08fr 1fr; border-top: 1px solid var(--carbon); }
+  .hero-copy { padding: 36px 24px 28px 0; align-self: center; }
+  .kicker { font-family: var(--mono); font-size: 16px; }
+  .hero h1 { margin-top: 12px; font-size: clamp(40px, 5.3vw, 66px); max-width: 8em; }
+  .hero .lede { margin-top: 18px; font-size: clamp(18px, 1.8vw, 22px); max-width: 26em; }
+  .hero :global(.hero-img) { width: 100%; height: 100%; min-height: 240px; object-fit: cover; clip-path: polygon(9% 0, 100% 0, 100% 100%, 0 100%); }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px clamp(20px, 3.4vw, 44px); border-bottom: 1px solid var(--carbon); padding-top: 14px; }
+  .tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 6px 4px 12px; font-family: var(--serif); font-size: 20px; cursor: pointer; }
+  .tabs button.active { color: var(--ember); border-bottom-color: var(--ember); }
+  .tabs button:hover { color: var(--ember); }
+
+  .feature { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: center; padding-block: 30px; border-bottom: 1px solid var(--carbon); }
+  .feature[hidden] { display: none; }
+  .feature :global(img) { width: 100%; aspect-ratio: 19 / 10; object-fit: cover; }
+  .feature .label { font-weight: 500; letter-spacing: 0.12em; }
+  .feature h2 { margin: 12px 0 16px; }
+  .feature h2 a:hover { color: var(--ember); }
+  .feature p { font-size: 20px; margin-bottom: 26px; }
+
+  .grid { padding-block: 32px 44px; }
+  .grid :global(.card img) { aspect-ratio: 2 / 1; }
+
+  .informed { background: var(--ember); padding-block: 30px 34px; }
+  .informed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; }
+  .informed p { font-size: 22px; margin-top: 8px; max-width: 20em; line-height: 1.2; }
+  .informed :global(.signup input) { border-color: var(--paper); padding-block: 13px; font-family: var(--serif); font-size: 17px; }
+  .informed :global(.signup .btn) { padding-inline: 34px; }
+
+  @media (max-width: 860px) {
+    .hero, .feature, .informed-grid { grid-template-columns: 1fr; }
+    .feature { gap: 20px; }
+    .hero :global(.hero-img) { clip-path: none; }
+  }
+</style>
