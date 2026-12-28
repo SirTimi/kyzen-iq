@@ -1,0 +1,35 @@
+---
+import Admin from '../../../layouts/Admin.astro';
+import { listArticles } from '../../../lib/articles';
+import { formatDate } from '../../../data/articles';
+export const prerender = false;
+
+const articles = await listArticles();
+const notice = { deleted: 'Article deleted.' }[Astro.url.searchParams.get('done') ?? ''];
+---
+<Admin title="Articles">
+  <div class="head">
+    <h1>Articles</h1>
+    <a class="btn btn-ember" href="/admin/posts/new">New article</a>
+  </div>
+  {notice && <p class="notice ok" role="status">{notice}</p>}
+  {articles.length === 0 ? (
+    <p class="empty">No articles yet. The site shows its placeholder cards until you publish one.</p>
+  ) : (
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Title</th><th>Type</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>
+          {articles.map((a) => (
+            <tr>
+              <td><a class="title" href={`/admin/posts/${a.id}`}>{a.title}</a>{a.featured && <span class="muted small"> · featured</span>}</td>
+              <td>{a.category}</td>
+              <td>{formatDate(a.date)}</td>
+              <td><span class:list={['pill', { live: a.published }]}>{a.published ? 'Published' : 'Draft'}</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )}
+</Admin>

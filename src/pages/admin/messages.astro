@@ -1,0 +1,76 @@
+---
+import Admin from '../../layouts/Admin.astro';
+import { db } from '../../lib/db';
+export const prerender = false;
+
+const sql = await db();
+if (Astro.request.method === 'POST') {
+  const form = await Astro.request.formData();
+  const id = Number(form.get('id'));
+  const action = String(form.get('action'));
+  if (Number.isInteger(id)) {
+    if (action === 'delete') await sql`delete from messages where id = ${id}`;
+    if (action === 'read') await sql`update messages set read = true where id = ${id}`;
+    if (action === 'unread') await sql`update messages set read = false where id = ${id}`;
+  }
+  return Astro.redirect('/admin/messages');
+}
+const PER_PAGE = 50;
+const [{ total }] = await sql`select count(*)::int as total from messages`;
+const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+const page = Math.min(pages, Math.max(1, Number(Astro.url.searchParams.get('page')) || 1));
+const messages = await sql`select * from messages order by created_at desc, id desc limit ${PER_PAGE} offset ${(page - 1) * PER_PAGE}`;
+const when = (d: Date) => d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
+---
+<Admin title="Messages">
+  <div class="head"><h1>Messages</h1><span class="muted">From the Contact page</span></div>
+  {messages.length === 0 ? (
+    <p class="empty">No messages yet.</p>
+  ) : (
+    <ul class="list">
+      {messages.map((m) => (
+        <li class:list={{ unread: !m.read }}>
+          <div class="meta">
+            <strong>{m.name}</strong>
+            <a href={`mailto:${m.email}`}>{m.email}</a>
+            {m.enquiry && <span class="pill">{m.enquiry}</span>}
+            <span class="muted small">{when(m.created_at)}</span>
+          </div>
+          <p class="text">{m.message}</p>
+          <form method="post" class="actions">
+            <input type="hidden" name="id" value={m.id} />
+            <button class="btn-quiet" name="action" value={m.read ? 'unread' : 'read'}>{m.read ? 'Mark unread' : 'Mark read'}</button>
+            <button class="btn-quiet" name="action" value="delete" data-confirm="Delete this message for good?">Delete</button>
+          </form>
+        </li>
+      ))}
+    </ul>
+  )}
+  {pages > 1 && (
+    <nav class="pager" aria-label="Pages">
+      {page > 1 ? <a href={`/admin/messages?page=${page - 1}`}>Newer</a> : <span></span>}
+      <span class="muted">Page {page} of {pages}</span>
+      {page < pages ? <a href={`/admin/messages?page=${page + 1}`}>Older</a> : <span></span>}
+    </nav>
+  )}
+</Admin>
+
+<script>
+  document.querySelectorAll<HTMLFormElement>('form').forEach((form) =>
+    form.addEventListener('submit', (event) => {
+      const message = (event.submitter as HTMLElement | null)?.dataset.confirm;
+      if (message && !confirm(message)) event.preventDefault();
+    })
+  );
+</script>
+
+<style>
+  .list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+  .list li { border: 1px solid var(--mist); border-left: 4px solid var(--mist); padding: 14px 16px; background: #fff; }
+  .list li.unread { border-left-color: var(--ember); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+  .meta a { text-decoration: underline; }
+  .pager { display: flex; justify-content: space-between; margin-top: 18px; }
+  .pager a { text-decoration: underline; }
+  .text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 10px 0 12px; max-width: 70ch; }
+</style>

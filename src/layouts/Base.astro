@@ -29,11 +29,10 @@ const { title, description, footer = 'dark', newsletterLabel } = Astro.props;
     <main><slot /></main>
     <Footer theme={footer} newsletterLabel={newsletterLabel} />
     <script>
-      // Forms are not connected to a provider yet. Until an endpoint is set in
-      // src/data/site.ts, submitting shows a notice instead of sending anything.
+      // Signup and contact forms post to this site and show the answer under
+      // the form, without leaving the page.
       document.querySelectorAll<HTMLFormElement>('form[data-signup], form[data-contact]').forEach((form) => {
-        if (form.getAttribute('action')) return;
-        form.addEventListener('submit', (event) => {
+        form.addEventListener('submit', async (event) => {
           event.preventDefault();
           let note = form.nextElementSibling as HTMLElement | null;
           if (!note || !note.classList.contains('signup-note')) {
@@ -42,9 +41,29 @@ const { title, description, footer = 'dark', newsletterLabel } = Astro.props;
             note.setAttribute('role', 'status');
             form.after(note);
           }
-          note.textContent = 'This form is not connected yet.';
+          const action = form.getAttribute('action');
+          if (!action) return void (note.textContent = 'This form is not connected yet.');
+          const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+          if (button) button.disabled = true;
+          note.textContent = 'Sending…';
+          try {
+            const response = await fetch(action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+            const result = await response.json();
+            note.textContent = result.message;
+            if (result.ok) form.reset();
+          } catch {
+            note.textContent = 'Something went wrong. Please try again.';
+          } finally {
+            if (button) button.disabled = false;
+          }
         });
       });
+    </script>
+    <script is:inline>
+      // Counts this page view for the admin overview. No cookies.
+      if (!navigator.webdriver && navigator.sendBeacon) {
+        navigator.sendBeacon('/api/hit', new Blob([JSON.stringify({ p: location.pathname, r: document.referrer })], { type: 'application/json' }));
+      }
     </script>
   </body>
 </html>

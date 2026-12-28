@@ -8,7 +8,7 @@ export const nav = [
 
 export const tagline = 'Life runs better by design.';
 
-// Forms are not connected yet. Set these when an email provider and a
-// contact-form endpoint are chosen; until then the forms show a notice.
-export const SUBSCRIBE_ENDPOINT = '';
-export const CONTACT_ENDPOINT = '';
+// The forms post to this site's own endpoints (src/pages/api/), which save to
+// the database. Signups and messages are read in /admin.
+export const SUBSCRIBE_ENDPOINT = '/api/subscribe';
+export const CONTACT_ENDPOINT = '/api/contact';
