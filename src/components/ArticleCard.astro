@@ -1,12 +1,12 @@
 ---
 import { Image } from 'astro:assets';
-interface Props { category: string; date?: string; title: string; summary: string; image: ImageMetadata; href?: string; emberLabel?: boolean }
+interface Props { category: string; date?: string; title: string; summary: string; image?: ImageMetadata; href?: string; emberLabel?: boolean }
 const { category, date, title, summary, image, href, emberLabel = false } = Astro.props;
 const Tag = href ? 'a' : 'div';
 ---
 <article class="card">
   <Tag href={href}>
-    <Image src={image} alt="" widths={[400, 640]} sizes="(max-width: 860px) 100vw, 400px" />
+    {image && <Image src={image} alt="" widths={[400, 640]} sizes="(max-width: 860px) 100vw, 400px" />}
     <span class:list={['label', { ember: emberLabel }]}>
       {category}{date && <><span class="dash" aria-hidden="true">—</span>{date}</>}
     </span>

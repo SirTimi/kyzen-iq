@@ -21,9 +21,20 @@ Needs Node 18.20+ (20 or 22 recommended).
 | `src/components/` | Header, Footer, Signup form, ArticleCard |
 | `src/styles/global.css` | Brand tokens (colours, fonts) and shared styles |
 | `src/data/site.ts` | Navigation, tagline, form endpoints |
-| `src/data/placeholder-content.ts` | Every article card shown on the site |
+| `src/data/placeholder-content.ts` | Placeholder article cards, shown only until a real article is published |
+| `src/content/articles/` | Real articles, one folder each, written in the admin editor |
+| `public/admin/articles/` | The article editor and its settings (`config.yml`) |
 | `src/assets/images/` | Every picture on the site |
 | `src/assets/brand/` | Logo for light and dark backgrounds; `public/favicon.png` is the tab icon |
+
+## Admin
+
+Open `/admin/` on the live site.
+
+- **Articles.** The editor is [Sveltia CMS](https://sveltiacms.app/). Choose **Sign In Using Access Token** and follow its link to create a GitHub token for this repository. Only accounts that can push to the repository can save. Saving commits to `main`, and Vercel rebuilds the site. An article is hidden while **Draft** is on; because the repository is public, a draft file can still be read on GitHub.
+- **Insights.** Visitor numbers come from Vercel Web Analytics. Enable it once in the Vercel dashboard (project, then Analytics, then Enable). Counting starts from the next deployment.
+
+Once one article is published, the placeholder cards on Home and Intelligence are replaced by real articles. The sample brief page stays until its file is deleted.
 
 ## Before launch
 
