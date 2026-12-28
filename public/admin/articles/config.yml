@@ -53,7 +53,7 @@ collections:
         options: [Briefs, Protocols, Perspectives, Field Notes]
         default: Briefs
       - { name: date, label: Date, widget: datetime, time_format: false, format: 'YYYY-MM-DD' }
-      - { name: image, label: Picture, widget: image, required: false, hint: 'Shown on the card and at the top of the article.' }
+      - { name: image, label: Picture, widget: image, required: false, choose_url: false, hint: 'Shown on the card and at the top of the article.' }
       - { name: featured, label: 'Feature at the top of Intelligence', widget: boolean, default: false, required: false }
       - { name: draft, label: 'Draft (keep off the site)', widget: boolean, default: true, required: false, hint: 'Turn off to publish. Drafts are hidden on the site, but the repository is public, so the file can still be read on GitHub.' }
       - { name: body, label: Body, widget: markdown }
