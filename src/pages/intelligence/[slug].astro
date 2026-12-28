@@ -22,7 +22,10 @@ let image: string | ImageMetadata | undefined;
 let html = '';
 let Content: Awaited<ReturnType<typeof render>>['Content'] | undefined;
 
-const stored = dbConfigured() && /^[a-z0-9-]+$/.test(slug) ? await getArticleBySlug(slug) : undefined;
+// If the database cannot be reached, file articles still open.
+const stored = dbConfigured() && /^[a-z0-9-]+$/.test(slug)
+  ? await getArticleBySlug(slug).catch((error) => void console.error('Could not load the article from the database', error))
+  : undefined;
 if (stored && (stored.published || preview)) {
   ({ title, summary, category, date } = stored);
   image = stored.image ?? undefined;

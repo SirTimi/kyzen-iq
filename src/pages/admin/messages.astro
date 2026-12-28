@@ -15,7 +15,11 @@ if (Astro.request.method === 'POST') {
   }
   return Astro.redirect('/admin/messages');
 }
-const messages = await sql`select * from messages order by created_at desc limit 200`;
+const PER_PAGE = 50;
+const [{ total }] = await sql`select count(*)::int as total from messages`;
+const pages = Math.max(1, Math.ceil(total / PER_PAGE));
+const page = Math.min(pages, Math.max(1, Number(Astro.url.searchParams.get('page')) || 1));
+const messages = await sql`select * from messages order by created_at desc, id desc limit ${PER_PAGE} offset ${(page - 1) * PER_PAGE}`;
 const when = (d: Date) => d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' }) + ' UTC';
 ---
 <Admin title="Messages">
@@ -42,6 +46,13 @@ const when = (d: Date) => d.toLocaleString('en-GB', { day: '2-digit', month: 'sh
       ))}
     </ul>
   )}
+  {pages > 1 && (
+    <nav class="pager" aria-label="Pages">
+      {page > 1 ? <a href={`/admin/messages?page=${page - 1}`}>Newer</a> : <span></span>}
+      <span class="muted">Page {page} of {pages}</span>
+      {page < pages ? <a href={`/admin/messages?page=${page + 1}`}>Older</a> : <span></span>}
+    </nav>
+  )}
 </Admin>
 
 <script>
@@ -59,5 +70,7 @@ const when = (d: Date) => d.toLocaleString('en-GB', { day: '2-digit', month: 'sh
   .list li.unread { border-left-color: var(--ember); }
   .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
   .meta a { text-decoration: underline; }
+  .pager { display: flex; justify-content: space-between; margin-top: 18px; }
+  .pager a { text-decoration: underline; }
   .text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 10px 0 12px; max-width: 70ch; }
 </style>
