@@ -1,0 +1,17 @@
+---
+// The logo lives in src/assets/brand/. To change it, replace logo-on-light.png
+// (for light backgrounds) and logo-on-dark.png (for dark backgrounds).
+import { Image } from 'astro:assets';
+import onLight from '../assets/brand/logo-on-light.png';
+import onDark from '../assets/brand/logo-on-dark.png';
+interface Props { tone?: 'light' | 'dark'; height?: number }
+const { tone = 'light', height = 44 } = Astro.props;
+const src = tone === 'dark' ? onDark : onLight;
+---
+<a class="logo" href="/" aria-label="KyzenIQ home">
+  <Image src={src} alt="KyzenIQ" height={height * 2} width={Math.round((height * 2 * src.width) / src.height)} loading="eager" style={`height:${height}px;width:auto`} />
+</a>
+
+<style>
+  .logo { display: inline-block; line-height: 0; }
+</style>

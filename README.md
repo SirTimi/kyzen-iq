@@ -23,6 +23,7 @@ Needs Node 18.20+ (20 or 22 recommended).
 | `src/data/site.ts` | Navigation, tagline, form endpoints |
 | `src/data/placeholder-content.ts` | Every article card shown on the site |
 | `src/assets/images/` | Every picture on the site |
+| `src/assets/brand/` | Logo for light and dark backgrounds; `public/favicon.png` is the tab icon |
 
 ## Before launch
 

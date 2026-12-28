@@ -1,13 +1,14 @@
 ---
 import { nav, tagline } from '../data/site';
 import Signup from './Signup.astro';
+import Logo from './Logo.astro';
 interface Props { theme?: 'light' | 'dark'; newsletterLabel?: string }
 const { theme = 'dark', newsletterLabel = 'Subscribe to our newsletter.' } = Astro.props;
 ---
 <footer class:list={['site-footer', { dark: theme === 'dark' }]} id="subscribe">
   <div class="wrap inner">
     <div class="brand">
-      <a class="logo" href="/">KYZENIQ</a>
+      <Logo tone={theme} height={46} />
       <p class="italic">{tagline}</p>
     </div>
     <nav aria-label="Footer">
@@ -23,17 +24,16 @@ const { theme = 'dark', newsletterLabel = 'Subscribe to our newsletter.' } = Ast
 <style>
   .site-footer { background: var(--paper); padding-block: 26px 30px; }
   .site-footer.dark { background: var(--carbon); color: var(--paper); }
-  .inner { display: grid; grid-template-columns: auto 1fr minmax(300px, 400px); align-items: center; }
-  .logo { font-family: var(--sans); font-weight: 700; font-size: 34px; letter-spacing: -0.04em; line-height: 1; -webkit-text-stroke: 1px currentColor; }
-  .brand { padding-right: 48px; }
-  .brand p { font-size: 20px; margin-top: 4px; }
-  nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px clamp(16px, 2.6vw, 36px); font-family: var(--sans); font-weight: 500; font-size: 15px; border-inline: 1px solid var(--graphite); padding: 22px 32px; }
+  .inner { display: grid; grid-template-columns: auto 1fr minmax(280px, 360px); align-items: center; }
+  .brand { padding-right: 36px; }
+  .brand p { font-size: 20px; margin-top: 8px; }
+  nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px clamp(16px, 2.6vw, 36px); font-family: var(--sans); font-weight: 500; font-size: 15px; border-inline: 1px solid var(--graphite); padding: 22px 16px; flex-wrap: nowrap; }
   nav a:hover { color: var(--ember); }
-  .news { padding-left: 44px; }
+  .news { padding-left: 36px; }
   .news p { font-family: var(--sans); font-weight: 600; font-size: 15px; margin-bottom: 8px; }
   @media (max-width: 860px) {
     .inner { grid-template-columns: 1fr; gap: 22px; }
-    nav { border-inline: 0; border-block: 1px solid var(--graphite); padding: 18px 0; justify-content: flex-start; }
+    nav { border-inline: 0; border-block: 1px solid var(--graphite); padding: 18px 0; justify-content: flex-start; flex-wrap: wrap; }
     .news, .brand { padding: 0; }
   }
 </style>
