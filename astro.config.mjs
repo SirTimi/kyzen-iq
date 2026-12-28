@@ -4,7 +4,23 @@ import vercel from '@astrojs/vercel';
 // Most pages are built ahead of time. Pages that read the database (admin,
 // article pages, Home and Intelligence lists, form endpoints) opt out with
 // `export const prerender = false` and run on Vercel on request.
+
+// Hosts this site answers on. Astro only trusts the address a request names
+// if it is listed here; anything else is treated as a cross-site request and
+// form posts are refused. Vercel supplies its own addresses at build time,
+// including a custom domain once one is set as the production domain.
+const hosts = [
+  'kyzen-iq.vercel.app',
+  process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  process.env.VERCEL_BRANCH_URL,
+  process.env.VERCEL_URL,
+].filter(Boolean);
+
 export default defineConfig({
+  security: {
+    checkOrigin: true,
+    allowedDomains: [...new Set(hosts)].map((hostname) => ({ hostname, protocol: 'https' })),
+  },
   adapter: vercel({
     // Resize pictures with Vercel's image service instead of at build time,
     // so pages rendered on request get resized pictures too.
