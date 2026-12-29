@@ -15,7 +15,7 @@ const principles = [
   <section class="hero dark">
     <Image class="hero-img" src={hero} alt="" loading="eager" widths={[800, 1248]} sizes="(max-width: 860px) 100vw, 62vw" />
     <div class="wrap hero-copy">
-      <p class="label crumbs">Products <span>/</span> Portfolio</p>
+      <p class="label crumbs">Products <span>/</span> Before launch</p>
       <h1 class="h-hero">Tools for a better way to work.</h1>
       <p class="lede italic">Purpose-built technology for real, recurring problems.</p>
       <hr class="ember-rule" />
@@ -42,7 +42,7 @@ const principles = [
         <h2 class="h-xl">Useful by design.</h2>
         <hr class="ember-rule" />
       </div>
-      <p class="lede">We design practical, reliable tools for people who want to do meaningful work, with less friction and more intention.</p>
+      <p class="lede">We want to make practical, reliable tools for people who want to do meaningful work, with less friction and more intention.</p>
     </div>
     <div class="principles">
       {principles.map((p) => (
@@ -67,7 +67,7 @@ const principles = [
 
 <style>
   .hero { position: relative; overflow: hidden; background: #121212; }
-  .hero :global(.hero-img) { position: absolute; right: 0; top: 0; width: 52%; height: 100%; object-fit: cover; object-position: left center; -webkit-mask-image: linear-gradient(to right, transparent, #000 10%); mask-image: linear-gradient(to right, transparent, #000 10%); }
+  .hero :global(.hero-img) { position: absolute; right: 0; top: 0; width: 44%; height: 100%; object-fit: cover; object-position: center; }
   .hero-copy { position: relative; padding-block: 72px 110px; }
   .crumbs { font-size: 14px; letter-spacing: 0.1em; }
   .crumbs span { color: var(--ember); }
@@ -106,7 +106,7 @@ const principles = [
     .status { gap: 24px; padding-block: 40px; }
     .principles > div { padding: 18px 0; border-left: 0; border-top: 1px solid var(--mist); }
     .hero { display: flex; flex-direction: column-reverse; }
-    .hero :global(.hero-img) { position: static; width: 100%; height: 220px; -webkit-mask-image: none; mask-image: none; }
+    .hero :global(.hero-img) { position: static; width: 100%; height: 260px; }
     .hero-copy { padding-block: 44px 40px; }
     .updates :global(.updates-img) { opacity: 0.3; width: 100%; }
   }
