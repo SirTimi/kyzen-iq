@@ -138,6 +138,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .card p { margin-top: 8px; font-size: 17px; line-height: 1.3; }
 .card a:hover h3 { color: var(--ember); }
 
+/* Let grid and flex children shrink below their content width on phones */
+.signup, :where(section, .wrap, form, article) > :where(div, form, fieldset) { min-width: 0; }
+
 @media (max-width: 860px) {
   .card-grid { grid-template-columns: 1fr; }
   body { font-size: 17px; }

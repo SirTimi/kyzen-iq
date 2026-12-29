@@ -3,15 +3,8 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Signup from '../components/Signup.astro';
 import hero from '../assets/images/products-hero.jpg';
-import kyzenos from '../assets/images/kyzenos.jpg';
-import toolkit from '../assets/images/toolkit.jpg';
 import cta from '../assets/images/products-cta.jpg';
 
-// Both are concepts in exploration, not commitments. Nothing here is for sale.
-const concepts = [
-  { name: 'KyzenOS', tagline: 'A personal operating system.', body: 'A focused, human-centred workspace that brings your work, thinking and progress together in one place.', image: kyzenos },
-  { name: 'Execution Toolkit', tagline: 'Practical frameworks for focused work.', body: 'A growing library of practical methods, templates and guides to help you turn ideas into consistent action.', image: toolkit },
-];
 const principles = [
   { n: '01', title: 'Solve real problems.', body: 'We focus on recurring, high-friction problems in modern work and daily life.' },
   { n: '02', title: 'Build with care.', body: 'We take a deliberate, engineering-led approach, with attention to quality, clarity and long-term usefulness.' },
@@ -26,23 +19,20 @@ const principles = [
       <h1 class="h-hero">Tools for a better way to work.</h1>
       <p class="lede italic">Purpose-built technology for real, recurring problems.</p>
       <hr class="ember-rule" />
-      <span class="label pill">Concept in exploration</span>
+      <span class="label pill">Nothing launched yet</span>
     </div>
   </section>
 
-  <section class="wrap concepts">
-    {concepts.map((c) => (
-      <article class="concept">
-        <div class="concept-copy">
-          <span class="label tag">Concept</span>
-          <h2 class="h-lg">{c.name}</h2>
-          <p class="tagline italic">{c.tagline}</p>
-          <p class="body">{c.body}</p>
-          <span class="arrow-link bare" aria-hidden="true"></span>
-        </div>
-        <Image src={c.image} alt="" widths={[466]} />
-      </article>
-    ))}
+  <section class="wrap status">
+    <div>
+      <span class="label tag">Where we are</span>
+      <h2 class="h-lg">Nothing has launched yet.</h2>
+    </div>
+    <div>
+      <p class="lede">We build a product only after the problem behind it has been checked with the people who have it. Until one passes that test, this page stays empty on purpose.</p>
+      <p class="body">Products will be listed here when they are real and available, with clear details on what they do and who they are for.</p>
+      <a class="arrow-link" href="/contact/">Tell us what slows your work down</a>
+    </div>
   </section>
 
   <section class="wrap philosophy">
@@ -69,7 +59,7 @@ const principles = [
     <Image class="updates-img" src={cta} alt="" widths={[700, 1008]} sizes="(max-width: 860px) 100vw, 50vw" />
     <div class="wrap updates-copy">
       <h2 class="h-lg">Get product updates.</h2>
-      <p class="italic">Be the first to hear about new concepts, progress and early explorations from KyzenIQ.</p>
+      <p class="italic">Be the first to hear when KyzenIQ has a product to show.</p>
       <div class="form"><Signup id="product-updates" gap /></div>
     </div>
   </section>
@@ -86,15 +76,10 @@ const principles = [
   .hero .ember-rule { margin: 30px 0 34px; width: 44px; }
   .pill { border: 1px solid var(--paper); border-radius: 5px; padding: 8px 16px; font-size: 14px; letter-spacing: 0.1em; }
 
-  .concepts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-block: 44px 36px; }
-  .concept { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--mist); border-radius: 8px; overflow: hidden; }
-  .concept-copy { padding: 28px 16px 44px 28px; display: flex; flex-direction: column; align-items: flex-start; }
+  .status { display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; padding-block: 64px 56px; border-bottom: 1px solid var(--mist); }
   .tag { border: 1px solid var(--graphite); border-radius: 4px; padding: 3px 8px; font-size: 13px; }
-  .concept h2 { margin-top: 20px; }
-  .tagline { font-size: 21px; margin-top: 12px; line-height: 1.2; }
-  .body { font-family: var(--sans); font-size: 15px; line-height: 1.45; color: var(--graphite); margin: 16px 0 28px; }
-  .concept .arrow-link { margin-top: auto; }
-  .concept :global(img) { width: 100%; height: calc(100% - 56px); min-height: 280px; object-fit: cover; margin-top: 28px; border-radius: 4px 0 0 4px; }
+  .status h2 { margin-top: 20px; }
+  .status .body { font-family: var(--sans); font-size: 16px; line-height: 1.5; color: var(--graphite); margin: 16px 0 26px; }
 
   .philosophy { padding-block: 40px 48px; }
   .phil-head { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: center; }
@@ -117,12 +102,12 @@ const principles = [
   .updates :global(.signup .btn) { padding-inline: 30px; font-size: 17px; }
 
   @media (max-width: 860px) {
-    .concepts, .phil-head, .principles { grid-template-columns: 1fr; }
-    .concept { grid-template-columns: 1fr; }
-    .concept :global(img) { margin: 0; height: 240px; min-height: 0; border-radius: 0; }
+    .status, .phil-head, .principles { grid-template-columns: 1fr; }
+    .status { gap: 24px; padding-block: 40px; }
     .principles > div { padding: 18px 0; border-left: 0; border-top: 1px solid var(--mist); }
-    .hero :global(.hero-img) { width: 100%; opacity: 0.35; }
-    .hero-copy { padding-block: 48px 64px; }
+    .hero { display: flex; flex-direction: column-reverse; }
+    .hero :global(.hero-img) { position: static; width: 100%; height: 220px; -webkit-mask-image: none; mask-image: none; }
+    .hero-copy { padding-block: 44px 40px; }
     .updates :global(.updates-img) { opacity: 0.3; width: 100%; }
   }
 </style>

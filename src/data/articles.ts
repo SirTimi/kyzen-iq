@@ -1,4 +1,3 @@
-import { getCollection } from 'astro:content';
 import { dbConfigured } from '../lib/db';
 import { listPublished } from '../lib/articles';
 
@@ -9,26 +8,23 @@ export const formatDate = (date: Date) =>
 
 export interface PublicArticle {
   slug: string; title: string; summary: string; category: string; date: Date; featured: boolean;
-  /** An uploaded picture's address, or a picture file from the repository. */
-  image?: string | ImageMetadata;
+  /** An uploaded picture's address. */
+  image?: string;
 }
 
 /**
- * Published articles, newest first: those written in /admin (database) and
- * any saved as files by the earlier editor (src/content/articles).
- * If the database cannot be reached, the file articles are still returned.
+ * Published articles written in /admin, newest first. Returns an empty list
+ * when there is no database or it cannot be reached, so pages show their
+ * "nothing published yet" state instead of failing.
  */
 export async function getPublishedArticles(): Promise<PublicArticle[]> {
-  const files = (await getCollection('articles', ({ data }) => !data.draft)).map((a) => ({ slug: a.id, ...a.data }));
-  let stored: PublicArticle[] = [];
-  if (dbConfigured()) {
-    try {
-      stored = (await listPublished()).map((a) => ({ ...a, image: a.image ?? undefined }));
-    } catch (error) {
-      console.error('Could not load articles from the database', error);
-    }
+  if (!dbConfigured()) return [];
+  try {
+    return (await listPublished()).map((a) => ({ ...a, image: a.image ?? undefined }));
+  } catch (error) {
+    console.error('Could not load articles from the database', error);
+    return [];
   }
-  return [...stored, ...files].sort((a, b) => b.date.valueOf() - a.date.valueOf());
 }
 
 /** Lets Vercel's network keep a page for a minute, so most visits skip the database. */

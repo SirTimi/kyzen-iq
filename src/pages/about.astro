@@ -158,7 +158,9 @@ const nodes = steps.map((label, i) => {
     .values > div { border-right: 0; padding: 0 0 20px; }
     .values dl { padding-left: 0; }
     .values dl > div { grid-template-columns: 1fr; }
-    .hero :global(.hero-img) { width: 100%; opacity: 0.35; }
+    .hero { display: flex; flex-direction: column-reverse; }
+    .hero :global(.hero-img) { position: static; width: 100%; height: 200px; -webkit-mask-image: none; mask-image: none; }
+    .hero-copy { padding-block: 36px 28px; }
     .loop > :global(img) { aspect-ratio: 16 / 9; }
     .closing :global(.closing-img) { opacity: 0.4; width: 60%; }
   }

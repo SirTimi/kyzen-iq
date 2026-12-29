@@ -3,17 +3,15 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import Signup from '../components/Signup.astro';
-import { homeLatest } from '../data/placeholder-content';
 import { getPublishedArticles, articleHref, formatDate, PAGE_CACHE } from '../data/articles';
 
 export const prerender = false;
 Astro.response.headers.set('Cache-Control', PAGE_CACHE);
 
-// The three newest published articles replace the placeholders once any exist.
-const published = (await getPublishedArticles()).slice(0, 3);
-const latest = published.length
-  ? published.map((a) => ({ category: a.category, date: formatDate(a.date), title: a.title, summary: a.summary, image: a.image, href: articleHref(a.slug) }))
-  : homeLatest;
+// The three newest published articles. Until one is published, the section
+// says so instead of showing anything made up.
+const latest = (await getPublishedArticles()).slice(0, 3)
+  .map((a) => ({ category: a.category, date: formatDate(a.date), title: a.title, summary: a.summary, image: a.image, href: articleHref(a.slug) }));
 import hero from '../assets/images/home-hero.jpg';
 import intel from '../assets/images/home-intelligence.jpg';
 ---
@@ -65,11 +63,18 @@ import intel from '../assets/images/home-intelligence.jpg';
   <section class="latest wrap">
     <div class="latest-head">
       <h2 class="h-lg">Latest Intelligence</h2>
-      <a class="arrow-link small" href="/intelligence/">View all intelligence</a>
+      {latest.length > 0 && <a class="arrow-link small" href="/intelligence/">View all intelligence</a>}
     </div>
-    <div class="card-grid">
-      {latest.map((a) => <ArticleCard {...a} />)}
-    </div>
+    {latest.length > 0 ? (
+      <div class="card-grid">
+        {latest.map((a) => <ArticleCard {...a} />)}
+      </div>
+    ) : (
+      <div class="empty">
+        <p class="lede">Nothing published yet. Our first article is being written.</p>
+        <a class="arrow-link" href="#subscribe">Subscribe to hear when it is out</a>
+      </div>
+    )}
   </section>
 
   <section class="philosophy dark">
@@ -121,6 +126,8 @@ import intel from '../assets/images/home-intelligence.jpg';
   .latest { padding-block: 44px 44px; }
   .latest-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 28px; }
   .arrow-link.small { font-size: 15px; }
+  .empty { border-top: 1px solid var(--carbon); border-bottom: 1px solid var(--mist); padding-block: 36px 40px; }
+  .empty .lede { margin-bottom: 18px; }
 
   .philosophy { padding-block: 36px 44px; }
   .phil-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; }

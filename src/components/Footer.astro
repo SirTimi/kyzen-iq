@@ -13,6 +13,7 @@ const { theme = 'dark', newsletterLabel = 'Subscribe to our newsletter.' } = Ast
     </div>
     <nav aria-label="Footer">
       {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+      <a href="/privacy/">Privacy</a>
     </nav>
     <div class="news">
       <p>{newsletterLabel}</p>

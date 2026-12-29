@@ -3,7 +3,6 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import Signup from '../../components/Signup.astro';
-import { featured, intelligenceGrid } from '../../data/placeholder-content';
 import { getPublishedArticles, articleHref, PAGE_CACHE } from '../../data/articles';
 
 export const prerender = false;
@@ -11,8 +10,8 @@ Astro.response.headers.set('Cache-Control', PAGE_CACHE);
 import hero from '../../assets/images/intel-hero.jpg';
 const tabs = ['All', 'Briefs', 'Protocols', 'Perspectives', 'Field Notes'];
 
-// Published articles from the editor replace the placeholders as soon as
-// there is one. The lead is the article marked as featured, or the newest.
+// The lead is the article marked as featured, or the newest. Until one is
+// published, the page says so instead of showing anything made up.
 const published = await getPublishedArticles();
 const lead = published.find((a) => a.featured) ?? published[0];
 const rest = published.filter((a) => a !== lead);
@@ -28,16 +27,18 @@ const rest = published.filter((a) => a !== lead);
       <Image class="hero-img" src={hero} alt="" loading="eager" widths={[600, 940]} sizes="(max-width: 860px) 100vw, 46vw" />
     </section>
 
-    <div class="tabs" role="group" aria-label="Filter by type">
-      {tabs.map((t, i) => <button type="button" data-filter={t} class:list={{ active: i === 0 }} aria-pressed={i === 0}>{t}</button>)}
-    </div>
+    {lead && (
+      <div class="tabs" role="group" aria-label="Filter by type">
+        {tabs.map((t, i) => <button type="button" data-filter={t} class:list={{ active: i === 0 }} aria-pressed={i === 0}>{t}</button>)}
+      </div>
+    )}
 
     {lead ? (
       <>
         <article class="feature" data-category={lead.category}>
           {lead.image && (
             <a href={articleHref(lead.slug)}>
-              {typeof lead.image === 'string' ? <img src={lead.image} alt="" /> : <Image src={lead.image} alt="" widths={[700, 1054]} sizes="(max-width: 860px) 100vw, 55vw" />}
+              <img src={lead.image} alt="" />
             </a>
           )}
           <div>
@@ -56,20 +57,12 @@ const rest = published.filter((a) => a !== lead);
         </section>
       </>
     ) : (
-      <>
-        <article class="feature" data-category="Briefs">
-          <a href={featured.href}><Image src={featured.image} alt="" widths={[700, 1054]} sizes="(max-width: 860px) 100vw, 55vw" /></a>
-          <div>
-            <span class="label ember">{featured.category}</span>
-            <h2 class="h-lg"><a href={featured.href}>{featured.title}</a></h2>
-            <p>{featured.summary}</p>
-            <a class="arrow-link" href={featured.href}>Read brief</a>
-          </div>
-        </article>
-        <section class="card-grid grid">
-          {intelligenceGrid.map((a) => <div data-category={a.category}><ArticleCard {...a} emberLabel /></div>)}
-        </section>
-      </>
+      <section class="empty">
+        <span class="label ember">Coming first</span>
+        <h2 class="h-lg">Nothing published yet.</h2>
+        <p>Our first article is being written. We would rather show you an empty page than work we have not done.</p>
+        <a class="arrow-link" href="#informed">Subscribe to hear when it is out</a>
+      </section>
     )}
   </div>
 
@@ -122,6 +115,10 @@ const rest = published.filter((a) => a !== lead);
   .feature h2 { margin: 12px 0 16px; }
   .feature h2 a:hover { color: var(--ember); }
   .feature p { font-size: 20px; margin-bottom: 26px; }
+
+  .empty { border-top: 1px solid var(--carbon); padding-block: 48px 64px; max-width: 34em; }
+  .empty h2 { margin: 14px 0 16px; }
+  .empty p { font-size: 20px; margin-bottom: 24px; }
 
   .grid { padding-block: 32px 44px; }
   .grid :global(.card img) { aspect-ratio: 2 / 1; }

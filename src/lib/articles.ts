@@ -10,7 +10,7 @@ export interface ArticleRow {
 }
 
 // Slugs that would collide with pages that already exist under /intelligence/.
-const RESERVED = new Set(['index', 'what-happens-when-intelligence-becomes-a-commodity']);
+const RESERVED = new Set(['index']);
 
 export function slugify(text: string): string {
   const slug = text.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
