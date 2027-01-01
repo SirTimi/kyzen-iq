@@ -1,0 +1,62 @@
+---
+// Shell for every signed-in admin page.
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/newsreader';
+import '@fontsource/ibm-plex-mono/400.css';
+import '../styles/global.css';
+import '../styles/admin.css';
+import Logo from '../components/Logo.astro';
+import { db } from '../lib/db';
+
+interface Props { title: string; bare?: boolean }
+const { title, bare = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/admin';
+
+let unread = 0;
+if (!bare) {
+  const sql = await db();
+  [{ unread }] = await sql`select count(*)::int as unread from messages where not read`;
+}
+const links = [
+  { href: '/admin', label: 'Overview' },
+  { href: '/admin/posts', label: 'Articles' },
+  { href: '/admin/messages', label: 'Messages', badge: unread },
+  { href: '/admin/subscribers', label: 'Subscribers' },
+];
+const active = (href: string) => (href === '/admin' ? path === '/admin' : path.startsWith(href));
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{title} | KyzenIQ admin</title>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+  </head>
+  <body class="admin">
+    {bare ? (
+      <main class="bare"><Logo /><slot /></main>
+    ) : (
+      <div class="shell">
+        <aside>
+          <Logo height={34} />
+          <nav aria-label="Admin">
+            {links.map((l) => (
+              <a href={l.href} class:list={{ active: active(l.href) }} aria-current={active(l.href) ? 'page' : undefined}>
+                {l.label}{l.badge ? <span class="badge">{l.badge}</span> : null}
+              </a>
+            ))}
+          </nav>
+          <div class="foot">
+            <a href="/" target="_blank" rel="noopener">View site</a>
+            <form method="post" action="/admin/logout"><button type="submit" class="linkish">Sign out</button></form>
+          </div>
+        </aside>
+        <main>
+          <slot />
+        </main>
+      </div>
+    )}
+  </body>
+</html>

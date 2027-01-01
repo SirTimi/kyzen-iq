@@ -13,6 +13,7 @@ const { theme = 'dark', newsletterLabel = 'Subscribe to our newsletter' } = Astr
     </div>
     <nav aria-label="Footer">
       {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+      <a href="/privacy/">Privacy</a>
     </nav>
     <div class="news">
       <p>{newsletterLabel}</p>
@@ -34,7 +35,7 @@ const { theme = 'dark', newsletterLabel = 'Subscribe to our newsletter' } = Astr
   .news p { font-family: var(--sans); font-weight: 500; font-size: 15px; margin-bottom: 8px; }
   @media (max-width: 860px) {
     .inner { grid-template-columns: 1fr; gap: 24px; }
-    nav { border-inline: 0; border-block: 1px solid var(--graphite); padding: 16px 0; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
+    nav { border-inline: 0; border-block: 1px solid var(--graphite); padding: 16px 0; display: grid; grid-template-columns: repeat(3, auto); gap: 12px 24px; justify-content: start; }
     .news, .brand { padding: 0; }
   }
 </style>

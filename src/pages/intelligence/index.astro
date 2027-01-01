@@ -3,9 +3,18 @@ import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import Signup from '../../components/Signup.astro';
-import { featured, intelligenceGrid } from '../../data/placeholder-content';
+import { getPublishedArticles, articleHref, PAGE_CACHE } from '../../data/articles';
+
+export const prerender = false;
+Astro.response.headers.set('Cache-Control', PAGE_CACHE);
 import hero from '../../assets/images/intel-hero.jpg';
 const tabs = ['All', 'Briefs', 'Protocols', 'Perspectives', 'Field Notes'];
+
+// The lead is the article marked as featured, or the newest. Until one is
+// published, the page says so instead of showing anything made up.
+const published = await getPublishedArticles();
+const lead = published.find((a) => a.featured) ?? published[0];
+const rest = published.filter((a) => a !== lead);
 ---
 <Base title="KyzenIQ Intelligence: Understand what’s changing" description="Useful insights on technology, AI, business and the future, with an African perspective for a global audience." footer="light" newsletterLabel="Get our latest insights">
   <div class="wrap">
@@ -18,23 +27,43 @@ const tabs = ['All', 'Briefs', 'Protocols', 'Perspectives', 'Field Notes'];
       <Image class="hero-img" src={hero} alt="" loading="eager" widths={[600, 940]} sizes="(max-width: 860px) 100vw, 46vw" />
     </section>
 
-    <div class="tabs" role="group" aria-label="Filter by type">
-      {tabs.map((t, i) => <button type="button" data-filter={t} class:list={{ active: i === 0 }} aria-pressed={i === 0}>{t}</button>)}
-    </div>
-
-    <article class="feature" data-category="Briefs">
-      <a href={featured.href}><Image src={featured.image} alt="" widths={[700, 1054]} sizes="(max-width: 860px) 100vw, 55vw" /></a>
-      <div>
-        <span class="meta"><b>{featured.category}</b></span>
-        <h2 class="h-lg"><a href={featured.href}>{featured.title}</a></h2>
-        <p>{featured.summary}</p>
-        <a class="arrow-link" href={featured.href}>Read brief</a>
+    {lead && (
+      <div class="tabs" role="group" aria-label="Filter by type">
+        {tabs.map((t, i) => <button type="button" data-filter={t} class:list={{ active: i === 0 }} aria-pressed={i === 0}>{t}</button>)}
       </div>
-    </article>
+    )}
 
-    <section class="card-grid grid">
-      {intelligenceGrid.map((a) => <div data-category={a.category}><ArticleCard {...a} /></div>)}
-    </section>
+    {lead ? (
+      <>
+        <article class="feature" data-category={lead.category}>
+          {lead.image && (
+            <a href={articleHref(lead.slug)}>
+              <img src={lead.image} alt="" />
+            </a>
+          )}
+          <div>
+            <span class="kicker"><b>{lead.category}</b></span>
+            <h2 class="h-lg"><a href={articleHref(lead.slug)}>{lead.title}</a></h2>
+            <p>{lead.summary}</p>
+            <a class="arrow-link" href={articleHref(lead.slug)}>Read article</a>
+          </div>
+        </article>
+        <section class="card-grid grid">
+          {rest.map((a) => (
+            <div data-category={a.category}>
+              <ArticleCard category={a.category} title={a.title} summary={a.summary} image={a.image} href={articleHref(a.slug)} />
+            </div>
+          ))}
+        </section>
+      </>
+    ) : (
+      <section class="empty">
+        <span class="label">Coming first</span>
+        <h2 class="h-lg">Nothing published yet</h2>
+        <p>Our first article is being written. We would rather show you an empty page than work we have not done.</p>
+        <a class="arrow-link" href="#informed">Subscribe to hear when it is out</a>
+      </section>
+    )}
   </div>
 
   <section class="informed">
@@ -79,11 +108,16 @@ const tabs = ['All', 'Briefs', 'Protocols', 'Perspectives', 'Field Notes'];
 
   .feature { display: grid; grid-template-columns: 1.25fr 1fr; gap: 48px; align-items: center; padding-block: 40px; border-bottom: 1px solid var(--mist); }
   .feature[hidden] { display: none; }
+  .feature > div:only-child { grid-column: 1 / -1; }
   .feature :global(img) { width: 100%; aspect-ratio: 19 / 10; object-fit: cover; }
   .feature h2 { margin: 8px 0 16px; }
   .feature h2 a { transition: color 0.15s var(--ease); }
   .feature h2 a:hover { color: var(--ember-text); }
   .feature p { margin-bottom: 24px; }
+
+  .empty { border-top: 1px solid var(--mist); padding-block: 64px 80px; }
+  .empty h2 { margin: 16px 0; }
+  .empty p { font-size: 20px; max-width: 32em; margin-bottom: 24px; }
 
   .grid { padding-block: 40px 80px; }
   .grid :global(.card img) { aspect-ratio: 2 / 1; }

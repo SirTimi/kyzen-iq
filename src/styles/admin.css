@@ -1,0 +1,61 @@
+/* Admin area. Uses the brand tokens from global.css. */
+.admin { font-family: var(--sans); font-size: 15px; line-height: 1.45; }
+.admin .shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+.admin aside { background: var(--sand); border-right: 1px solid var(--mist); padding: 22px 18px; display: flex; flex-direction: column; gap: 26px; position: sticky; top: 0; height: 100vh; }
+.admin aside nav { display: flex; flex-direction: column; gap: 2px; }
+.admin aside nav a { padding: 9px 12px; font-weight: 500; border-left: 3px solid transparent; display: flex; justify-content: space-between; align-items: center; }
+.admin aside nav a:hover { background: var(--stone); }
+.admin aside nav a.active { border-left-color: var(--ember); background: var(--paper); font-weight: 700; }
+.admin .badge { background: var(--ember); color: var(--carbon); font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 10px; }
+.admin aside .foot { margin-top: auto; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; font-size: 14px; }
+.admin aside .foot a, .admin .linkish { color: var(--graphite); text-decoration: underline; text-underline-offset: 2px; background: none; border: 0; padding: 0; cursor: pointer; font: inherit; }
+.admin .shell > main { padding: 30px clamp(18px, 4vw, 44px) 60px; max-width: 1100px; width: 100%; min-width: 0; }
+.admin main.bare { max-width: 520px; margin: 0 auto; padding: 60px 20px; }
+.admin main.bare h1 { margin: 32px 0 16px; }
+.admin h1 { font-size: 30px; }
+.admin h2 { font-size: 19px; letter-spacing: -0.01em; margin-bottom: 12px; }
+.admin .head { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+.admin .muted { color: var(--graphite); }
+.admin .small { font-size: 13px; }
+.admin section { margin-top: 34px; }
+
+.admin .notice { padding: 10px 14px; margin-bottom: 18px; border-left: 4px solid var(--graphite); background: var(--sand); }
+.admin .notice.ok { border-left-color: #2e7d4f; }
+.admin .notice.error { border-left-color: var(--ember); background: #fbe1d6; }
+
+.admin table { width: 100%; border-collapse: collapse; }
+.admin th { text-align: left; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--graphite); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--carbon); }
+.admin td { padding: 10px; border-bottom: 1px solid var(--mist); vertical-align: top; }
+.admin td.num, .admin th.num { text-align: right; font-variant-numeric: tabular-nums; }
+.admin td a.title { font-weight: 600; }
+.admin td a.title:hover { color: var(--ember); }
+.admin .table-wrap { overflow-x: auto; }
+.admin .pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border: 1px solid var(--graphite); color: var(--graphite); white-space: nowrap; }
+.admin .pill.live { border-color: #2e7d4f; color: #1f5a38; }
+.admin .empty { padding: 28px; text-align: center; background: var(--sand); color: var(--graphite); }
+
+.admin label { display: block; font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+.admin .hint { font-weight: 400; color: var(--graphite); font-size: 13px; }
+.admin input[type='text'], .admin input[type='password'], .admin input[type='date'], .admin select, .admin textarea {
+  width: 100%; padding: 10px 12px; background: #fff; border: 1px solid var(--graphite); border-radius: 0; font-family: var(--sans); font-size: 15px;
+}
+.admin textarea { resize: vertical; line-height: 1.5; }
+.admin .field { margin-bottom: 18px; }
+.admin .row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.admin .check { display: flex; gap: 8px; align-items: center; font-weight: 500; }
+.admin .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.admin .btn { font-size: 15px; padding: 10px 20px; min-height: 40px; }
+.admin .btn-danger { background: transparent; border-color: var(--ember); color: #b5310f; }
+.admin .btn-danger:hover { background: var(--ember); color: var(--carbon); }
+.admin .btn-quiet { background: transparent; border: 1px solid var(--mist); padding: 5px 10px; font-size: 13px; font-weight: 500; cursor: pointer; border-radius: 2px; }
+.admin .btn-quiet:hover { border-color: var(--carbon); }
+
+@media (max-width: 820px) {
+  .admin .shell { grid-template-columns: 1fr; }
+  .admin aside { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 14px 18px; }
+  .admin aside nav { flex-direction: row; flex-wrap: wrap; }
+  .admin aside nav a { border-left: 0; border-bottom: 3px solid transparent; padding: 6px 8px; gap: 6px; }
+  .admin aside nav a.active { border-bottom-color: var(--ember); }
+  .admin aside .foot { margin: 0 0 0 auto; flex-direction: row; gap: 14px; }
+  .admin .row { grid-template-columns: 1fr; }
+}

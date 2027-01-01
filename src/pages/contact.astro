@@ -9,16 +9,16 @@ import exploreProducts from '../assets/images/explore-products.jpg';
 
 const enquiries = [
   { value: 'general', title: 'General enquiries', body: 'General questions about KyzenIQ.' },
-  { value: 'editorial', title: 'Intelligence & editorial', body: 'Questions about our research, analysis and publications.' },
-  { value: 'support', title: 'Product support', body: 'Help with our products, access or technical issues.' },
+  { value: 'editorial', title: 'Intelligence & editorial', body: 'Questions about our articles and what we are writing.' },
+  { value: 'support', title: 'Products', body: 'Questions about what we are building, or a problem you want solved.' },
 ];
 ---
-<Base title="Contact KyzenIQ: Let’s talk" description="Questions about KyzenIQ, our publications or products? Get in touch.">
+<Base title="Contact KyzenIQ: Let’s talk" description="Questions about KyzenIQ, what we publish or what we are building? Get in touch.">
   <section class="top">
     <Image class="side" src={side} alt="" loading="eager" widths={[586]} />
     <div class="main">
       <h1>Let’s talk</h1>
-      <p class="lede">Questions about KyzenIQ, our publications or products? Get in touch.</p>
+      <p class="lede">Questions about KyzenIQ, what we publish or what we are building? Get in touch.</p>
 
       <form class="contact" data-contact action={CONTACT_ENDPOINT || undefined} method="post">
         <fieldset>
@@ -34,6 +34,7 @@ const enquiries = [
         </fieldset>
 
         <div class="fields">
+          <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <label for="name">Name</label>
           <input id="name" name="name" type="text" placeholder="Your name" required autocomplete="name" />
           <label for="email">Email</label>
@@ -63,7 +64,7 @@ const enquiries = [
       <Image src={exploreProducts} alt="" widths={[404]} />
       <div>
         <h2 class="h-md">Products</h2>
-        <p>Software and tools designed with a clear, practical focus on real-world impact.</p>
+        <p>Where our products will be listed. Nothing has launched yet.</p>
         <a class="arrow-link" href="/products/">Explore Products</a>
       </div>
     </div>
@@ -72,7 +73,7 @@ const enquiries = [
   <section class="loop">
     <div class="wrap loop-grid">
       <h2 class="h-md">Stay in the loop</h2>
-      <p>Get our latest research, product updates and editorial highlights</p>
+      <p>Get new articles and product news when there is something to share</p>
       <Signup id="contact-loop" />
     </div>
   </section>

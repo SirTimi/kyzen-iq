@@ -47,11 +47,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .lede { font-size: clamp(19px, 1.8vw, 24px); line-height: 1.35; }
 
 /* Section label, marked with the square from the logo */
-.label, .meta, .tag { font-family: var(--mono); font-size: 13px; line-height: 20px; }
+.label, .kicker, .tag { font-family: var(--mono); font-size: 13px; line-height: 20px; }
 .label { display: flex; align-items: center; gap: 8px; }
 .label::before { content: ''; flex: none; width: 8px; height: 8px; background: var(--ember); }
-.meta { display: block; color: var(--graphite); }
-.meta b { font-weight: 500; color: var(--ember-text); }
+.kicker { display: block; color: var(--graphite); }
+.kicker b { font-weight: 500; color: var(--ember-text); }
 .tag { display: inline-block; border: 1px solid currentColor; border-radius: var(--radius); padding: 2px 8px; }
 
 /* Buttons */
@@ -100,6 +100,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .arrow-link:hover::after { transform: translateX(4px); }
 
+/* Hidden field that only bots fill in */
+.hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+
 /* Email signup */
 .signup { display: flex; gap: 8px; width: 100%; }
 .signup input {
@@ -124,10 +127,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Article cards (Home, Intelligence) */
 .card-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 24px; }
 .card img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
-.card .meta { margin-top: 16px; }
+.card .kicker { margin-top: 16px; }
 .card h3 { margin-top: 4px; transition: color 0.15s var(--ease); }
 .card p { margin-top: 8px; font-size: 17px; line-height: 1.4; }
 .card a:hover h3 { color: var(--ember-text); }
+
+/* Let grid and flex children shrink below their content width on phones */
+.signup, :where(section, .wrap, form, article) > :where(div, form, fieldset) { min-width: 0; }
 
 @media (max-width: 860px) {
   .card-grid { grid-template-columns: 1fr; }

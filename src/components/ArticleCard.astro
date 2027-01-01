@@ -1,13 +1,13 @@
 ---
 import { Image } from 'astro:assets';
-interface Props { category: string; date?: string; title: string; summary: string; image: ImageMetadata; href?: string }
+interface Props { category: string; date?: string; title: string; summary: string; image?: ImageMetadata | string; href?: string }
 const { category, date, title, summary, image, href } = Astro.props;
 const Tag = href ? 'a' : 'div';
 ---
 <article class="card">
   <Tag href={href}>
-    <Image src={image} alt="" widths={[400, 640]} sizes="(max-width: 860px) 100vw, 400px" />
-    <span class="meta"><b>{category}</b>{date && `, ${date}`}</span>
+    {typeof image === 'string' ? <img src={image} alt="" loading="lazy" /> : image && <Image src={image} alt="" widths={[400, 640]} sizes="(max-width: 860px) 100vw, 400px" />}
+    <span class="kicker"><b>{category}</b>{date && `, ${date}`}</span>
     <h3 class="h-sm">{title}</h3>
     <p>{summary}</p>
   </Tag>

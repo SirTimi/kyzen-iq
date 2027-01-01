@@ -4,6 +4,7 @@ interface Props { placeholder?: string; button?: 'ember' | 'carbon'; onDark?: bo
 const { placeholder = 'Your email address', button = 'ember', onDark = false, id } = Astro.props;
 ---
 <form class:list={['signup', { 'on-dark': onDark }]} data-signup action={SUBSCRIBE_ENDPOINT || undefined} method="post" id={id}>
+  <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
   <label class="sr-only" for={`${id ?? 'signup'}-email`}>Email address</label>
   <input id={`${id ?? 'signup'}-email`} type="email" name="email" placeholder={placeholder} required autocomplete="email" />
   <button class:list={['btn', 'btn-sm', button === 'carbon' ? 'btn-carbon' : 'btn-ember']} type="submit">Subscribe</button>

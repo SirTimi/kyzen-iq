@@ -1,0 +1,89 @@
+---
+// One page per published article, read from the database. A signed-in admin
+// can open a draft with ?preview=1.
+import Base from '../../layouts/Base.astro';
+import Signup from '../../components/Signup.astro';
+import { formatDate, PAGE_CACHE } from '../../data/articles';
+import { getArticleBySlug, renderMarkdown } from '../../lib/articles';
+import { isAdmin } from '../../lib/auth';
+import { dbConfigured } from '../../lib/db';
+
+export const prerender = false;
+
+const slug = Astro.params.slug ?? '';
+const preview = Astro.url.searchParams.has('preview') && isAdmin(Astro.cookies);
+const notFound = () => new Response('Page not found', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+
+const stored = dbConfigured() && /^[a-z0-9-]+$/.test(slug)
+  ? await getArticleBySlug(slug).catch((error) => void console.error('Could not load the article from the database', error))
+  : undefined;
+if (!stored || !(stored.published || preview)) return notFound();
+const { title, summary, category, date } = stored;
+const image = stored.image ?? undefined;
+const html = renderMarkdown(stored.body);
+const draft = !stored.published;
+Astro.response.headers.set('Cache-Control', preview ? 'no-store' : PAGE_CACHE);
+---
+<Base title={`${title} | KyzenIQ Intelligence`} description={summary}>
+  {draft && <p class="draft-bar" role="status">Draft preview. Only you can see this page.</p>}
+  {image && <img class="banner" src={image} alt="" />}
+
+  <article class="brief">
+    <header class="brief-head">
+      <p class="crumbs"><a href="/intelligence/">Intelligence</a><span>/</span><span class="current">{category}</span></p>
+      <h1>{title}</h1>
+      <p class="deck">{summary}</p>
+      <p class="kicker"><time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time></p>
+    </header>
+
+    <div class="body"><Fragment set:html={html} /></div>
+
+    <section class="loop">
+      <div>
+        <h2>Stay in the loop</h2>
+        <p>Get new articles from KyzenIQ Intelligence by email</p>
+      </div>
+      <Signup id="article-loop" />
+    </section>
+  </article>
+</Base>
+
+<style>
+  .draft-bar { background: var(--carbon); color: var(--paper); font-family: var(--sans); font-size: 14px; text-align: center; padding: 8px; }
+  :global(.banner) { width: 100%; height: clamp(160px, 22vw, 300px); object-fit: cover; }
+  .brief { max-width: 780px; margin-inline: auto; padding-inline: var(--gutter); }
+  .brief-head { padding-top: 32px; }
+  .crumbs { font-family: var(--sans); font-size: 15px; font-weight: 500; display: flex; gap: 12px; color: var(--graphite); }
+  .crumbs .current { color: var(--ember-text); }
+  .crumbs a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  h1 { font-family: var(--serif); font-size: clamp(36px, 4.8vw, 56px); line-height: 1.05; margin-top: 16px; }
+  .deck { font-size: clamp(19px, 1.8vw, 22px); line-height: 1.4; color: var(--graphite); margin-top: 16px; }
+  .brief-head .kicker { margin-top: 16px; }
+
+  .body { margin-top: 32px; padding-top: 32px; border-top: 1px solid var(--mist); font-size: 19px; line-height: 1.55; overflow-wrap: break-word; }
+  .body :global(:is(p, ul, ol, blockquote, pre, table)) { margin: 0 0 20px; }
+  .body :global(h2) { font-size: 28px; margin: 40px 0 12px; }
+  .body :global(h3) { font-size: 22px; margin: 32px 0 8px; }
+  .body :global(a) { color: var(--ember-text); text-decoration: underline; text-underline-offset: 2px; }
+  .body :global(:is(ul, ol)) { padding-left: 24px; }
+  .body :global(ul) { list-style: square; }
+  .body :global(li) { margin-top: 8px; }
+  .body :global(li::marker) { color: var(--ember-text); }
+  .body :global(img) { margin-block: 32px; }
+  .body :global(blockquote) { background: #f6e3d6; padding: 20px 24px; }
+  .body :global(blockquote p:last-child) { margin-bottom: 0; }
+  .body :global(code) { font-family: var(--mono); font-size: 0.85em; background: var(--sand); padding: 2px 4px; }
+  .body :global(pre) { background: var(--sand); padding: 16px 20px; overflow-x: auto; }
+  .body :global(pre code) { background: none; padding: 0; }
+  .body :global(table) { display: block; overflow-x: auto; border-collapse: collapse; font-family: var(--sans); font-size: 15px; }
+  .body :global(:is(th, td)) { border-bottom: 1px solid var(--mist); padding: 8px 12px 8px 0; text-align: left; }
+  .body :global(hr) { border: 0; border-top: 1px solid var(--mist); margin-block: 32px; }
+
+  .loop { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; background: var(--stone); padding: 32px; margin-block: 48px 64px; }
+  .loop h2 { font-size: 28px; }
+  .loop p { margin-top: 8px; line-height: 1.35; }
+
+  @media (max-width: 860px) {
+    .loop { grid-template-columns: 1fr; padding: 24px; gap: 24px; }
+  }
+</style>

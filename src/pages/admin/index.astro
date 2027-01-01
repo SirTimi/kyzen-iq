@@ -1,0 +1,138 @@
+---
+// Overview: visitor numbers counted by this site (see /api/hit), plus totals.
+import Admin from '../../layouts/Admin.astro';
+import { db } from '../../lib/db';
+export const prerender = false;
+
+const sql = await db();
+const days = await sql`
+  select d::date as day,
+    coalesce((select sum(views) from page_views p where p.day = d::date), 0)::int as views,
+    (select count(*) from visitors v where v.day = d::date)::int as visitors
+  from generate_series(current_date - 29, current_date, interval '1 day') d order by d`;
+const topPages = await sql`select path, sum(views)::int as views from page_views where day > current_date - 30 group by path order by views desc, path limit 10`;
+const topReferrers = await sql`select host, sum(views)::int as views from referrers where day > current_date - 30 group by host order by views desc, host limit 10`;
+const [counts] = await sql`select
+  (select count(*) from articles where published)::int as published,
+  (select count(*) from articles where not published)::int as drafts,
+  (select count(*) from messages where not read)::int as unread,
+  (select count(*) from subscribers)::int as subscribers`;
+
+const sum = (key: 'views' | 'visitors') => days.reduce((total, d) => total + d[key], 0);
+const today = days[days.length - 1];
+const peak = Math.max(...days.map((d) => d.visitors), 1);
+// A round number at or above the busiest day, for the top of the scale.
+const scaleTop = peak <= 5 ? 5 : Math.ceil(peak / 10 ** Math.floor(Math.log10(peak))) * 10 ** Math.floor(Math.log10(peak));
+const label = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+const number = (n: number) => n.toLocaleString('en-GB');
+const hasVisits = sum('views') > 0;
+
+const tiles = [
+  { label: 'Visitors, last 30 days', value: sum('visitors') },
+  { label: 'Page views, last 30 days', value: sum('views') },
+  { label: 'Visitors today', value: today.visitors },
+  { label: 'Subscribers', value: counts.subscribers, href: '/admin/subscribers' },
+  { label: 'Unread messages', value: counts.unread, href: '/admin/messages' },
+  { label: 'Articles published', value: counts.published, note: `${counts.drafts} in draft`, href: '/admin/posts' },
+];
+---
+<Admin title="Overview">
+  <div class="head">
+    <h1>Overview</h1>
+    <a class="btn btn-ember" href="/admin/posts/new">New article</a>
+  </div>
+
+  <div class="tiles">
+    {tiles.map((t) => {
+      const Tag = t.href ? 'a' : 'div';
+      return (
+        <Tag class="tile" href={t.href}>
+          <span class="tile-label">{t.label}</span>
+          <span class="tile-value">{number(t.value)}</span>
+          {t.note && <span class="muted small">{t.note}</span>}
+        </Tag>
+      );
+    })}
+  </div>
+
+  <section>
+    <h2>Visitors per day, last 30 days</h2>
+    {hasVisits ? (
+      <>
+        <div class="chart" role="img" aria-label={`Bar chart of visitors per day for the last 30 days. Total ${sum('visitors')}. The same numbers are in the table below.`}>
+          <div class="y"><span>{number(scaleTop)}</span><span>{number(scaleTop / 2)}</span><span>0</span></div>
+          <div class="plot">
+            {days.map((d) => (
+              <div class="col" tabindex="0">
+                <div class="bar" style={`height:${(d.visitors / scaleTop) * 100}%`}></div>
+                <div class="tip"><strong>{label(d.day)}</strong>{number(d.visitors)} {d.visitors === 1 ? 'visitor' : 'visitors'}<br />{number(d.views)} page {d.views === 1 ? 'view' : 'views'}</div>
+              </div>
+            ))}
+          </div>
+          <div class="x"><span>{label(days[0].day)}</span><span>{label(days[15].day)}</span><span>{label(today.day)}</span></div>
+        </div>
+        <details>
+          <summary>Show these numbers as a table</summary>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Day</th><th class="num">Visitors</th><th class="num">Page views</th></tr></thead>
+              <tbody>{[...days].reverse().map((d) => <tr><td>{label(d.day)}</td><td class="num">{number(d.visitors)}</td><td class="num">{number(d.views)}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </details>
+      </>
+    ) : (
+      <p class="empty">No visits counted yet. Counting starts with the first visit after this admin went live.</p>
+    )}
+    <p class="muted small note">Counted by this site, without cookies. Days are in UTC. A person who comes back on another day is counted again, your own visits while signed in are left out, and known bots are skipped.</p>
+  </section>
+
+  <div class="two">
+    <section>
+      <h2>Most viewed pages, last 30 days</h2>
+      {topPages.length ? (
+        <table>
+          <thead><tr><th>Page</th><th class="num">Views</th></tr></thead>
+          <tbody>{topPages.map((p) => <tr><td><a class="title" href={p.path} target="_blank" rel="noopener">{p.path}</a></td><td class="num">{number(p.views)}</td></tr>)}</tbody>
+        </table>
+      ) : <p class="empty">Nothing yet.</p>}
+    </section>
+    <section>
+      <h2>Where visitors came from, last 30 days</h2>
+      {topReferrers.length ? (
+        <table>
+          <thead><tr><th>Site</th><th class="num">Visits</th></tr></thead>
+          <tbody>{topReferrers.map((r) => <tr><td>{r.host}</td><td class="num">{number(r.views)}</td></tr>)}</tbody>
+        </table>
+      ) : <p class="empty">No visits from other sites yet.</p>}
+    </section>
+  </div>
+</Admin>
+
+<style>
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .tile { display: flex; flex-direction: column; gap: 4px; padding: 16px; background: #fff; border: 1px solid var(--mist); }
+  a.tile:hover { border-color: var(--carbon); }
+  .tile-label { font-size: 13px; color: var(--graphite); }
+  .tile-value { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+
+  .chart { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; background: #fff; border: 1px solid var(--mist); padding: 20px 20px 14px; }
+  .y { display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: 12px; color: var(--graphite); font-variant-numeric: tabular-nums; height: 200px; line-height: 1; }
+  .plot { display: flex; align-items: flex-end; gap: 2px; height: 200px; border-bottom: 1px solid var(--graphite);
+    background: linear-gradient(var(--mist), var(--mist)) top / 100% 1px no-repeat, linear-gradient(var(--mist), var(--mist)) center / 100% 1px no-repeat; }
+  .col { flex: 1; height: 100%; display: flex; align-items: flex-end; position: relative; outline-offset: 0; }
+  .bar { width: 100%; max-width: 28px; margin-inline: auto; background: var(--carbon); border-radius: 4px 4px 0 0; min-height: 0; }
+  .col:hover .bar, .col:focus-visible .bar { background: var(--ember); }
+  .tip { display: none; position: absolute; bottom: calc(100% - 190px); left: 50%; transform: translateX(-50%); z-index: 2; background: var(--carbon); color: var(--paper); padding: 8px 10px; font-size: 12px; line-height: 1.4; white-space: nowrap; pointer-events: none; }
+  .tip strong { display: block; }
+  .col:hover .tip, .col:focus-visible .tip { display: block; }
+  .col:nth-child(-n + 4) .tip { left: 0; transform: none; }
+  .col:nth-last-child(-n + 4) .tip { left: auto; right: 0; transform: none; }
+  .x { grid-column: 2; display: flex; justify-content: space-between; font-size: 12px; color: var(--graphite); }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; color: var(--graphite); text-decoration: underline; text-underline-offset: 2px; }
+  details .table-wrap { max-height: 320px; overflow-y: auto; margin-top: 8px; }
+  .note { margin-top: 10px; max-width: 70ch; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; }
+  @media (max-width: 820px) { .two { grid-template-columns: 1fr; } }
+</style>

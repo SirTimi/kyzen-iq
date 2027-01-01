@@ -3,15 +3,8 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Signup from '../components/Signup.astro';
 import hero from '../assets/images/products-hero.jpg';
-import kyzenos from '../assets/images/kyzenos.jpg';
-import toolkit from '../assets/images/toolkit.jpg';
 import cta from '../assets/images/products-cta.jpg';
 
-// Both are concepts in exploration, not commitments. Nothing here is for sale.
-const concepts = [
-  { name: 'KyzenOS', tagline: 'A personal operating system', body: 'A focused, human-centred workspace that brings your work, thinking and progress together in one place.', image: kyzenos },
-  { name: 'Execution Toolkit', tagline: 'Practical frameworks for focused work', body: 'A growing library of practical methods, templates and guides to help you turn ideas into consistent action.', image: toolkit },
-];
 const principles = [
   { n: '01', title: 'Solve real problems', body: 'We focus on recurring, high-friction problems in modern work and daily life.' },
   { n: '02', title: 'Build with care', body: 'We take a deliberate, engineering-led approach, with attention to quality, clarity and long-term usefulness.' },
@@ -22,25 +15,23 @@ const principles = [
   <section class="hero dark">
     <Image class="hero-img" src={hero} alt="" loading="eager" widths={[800, 1248]} sizes="(max-width: 860px) 100vw, 62vw" />
     <div class="wrap hero-copy">
-      <p class="label">Products / Portfolio</p>
+      <p class="label">Products / Before launch</p>
       <h1 class="h-hero">Tools for a better way to work</h1>
       <p class="lede">Purpose-built technology for real, recurring problems</p>
-      <span class="tag">Concept in exploration</span>
+      <span class="tag">Nothing launched yet</span>
     </div>
   </section>
 
-  <section class="wrap concepts">
-    {concepts.map((c) => (
-      <article class="concept">
-        <div class="concept-copy">
-          <span class="tag">Concept</span>
-          <h2 class="h-lg">{c.name}</h2>
-          <p class="tagline">{c.tagline}</p>
-          <p class="body">{c.body}</p>
-        </div>
-        <Image src={c.image} alt="" widths={[466]} />
-      </article>
-    ))}
+  <section class="wrap status">
+    <div>
+      <span class="label">Where we are</span>
+      <h2 class="h-lg">Nothing has launched yet</h2>
+    </div>
+    <div>
+      <p class="lede">We build a product only after the problem behind it has been checked with the people who have it. Until one passes that test, this page stays empty on purpose.</p>
+      <p class="body">Products will be listed here when they are real and available, with clear details on what they do and who they are for.</p>
+      <a class="arrow-link" href="/contact/">Tell us what slows your work down</a>
+    </div>
   </section>
 
   <section class="wrap philosophy">
@@ -49,12 +40,12 @@ const principles = [
         <span class="label">Product philosophy</span>
         <h2 class="h-lg">Useful by design</h2>
       </div>
-      <p class="lede">We design practical, reliable tools for people who want to do meaningful work, with less friction and more intention.</p>
+      <p class="lede">We want to make practical, reliable tools for people who want to do meaningful work, with less friction and more intention.</p>
     </div>
     <div class="principles">
       {principles.map((p) => (
         <div>
-          <span class="meta"><b>{p.n}</b></span>
+          <span class="kicker"><b>{p.n}</b></span>
           <h3 class="h-sm">{p.title}</h3>
           <p>{p.body}</p>
         </div>
@@ -66,7 +57,7 @@ const principles = [
     <Image class="updates-img" src={cta} alt="" widths={[700, 1008]} sizes="(max-width: 860px) 100vw, 50vw" />
     <div class="wrap updates-copy">
       <h2 class="h-lg">Get product updates</h2>
-      <p>Be the first to hear about new concepts, progress and early explorations from KyzenIQ</p>
+      <p>Be the first to hear when KyzenIQ has a product to show</p>
       <div class="form"><Signup id="product-updates" /></div>
     </div>
   </section>
@@ -74,18 +65,14 @@ const principles = [
 
 <style>
   .hero { position: relative; overflow: hidden; background: #121212; }
-  .hero :global(.hero-img) { position: absolute; right: 0; top: 0; width: 52%; height: 100%; object-fit: cover; object-position: left center; -webkit-mask-image: linear-gradient(to right, transparent, #000 10%); mask-image: linear-gradient(to right, transparent, #000 10%); }
+  .hero :global(.hero-img) { position: absolute; right: 0; top: 0; width: 44%; height: 100%; object-fit: cover; object-position: center; }
   .hero-copy { position: relative; padding-block: 96px 112px; }
   .hero h1 { margin-top: 24px; max-width: 8em; }
   .hero .lede { margin: 24px 0 32px; max-width: 16em; }
 
-  .concepts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-block: 64px; }
-  .concept { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--mist); border-radius: 8px; overflow: hidden; }
-  .concept-copy { padding: 24px; }
-  .concept h2 { margin-top: 24px; }
-  .tagline { font-size: 20px; margin-top: 12px; line-height: 1.3; }
-  .body { font-family: var(--sans); font-size: 15px; line-height: 24px; color: var(--graphite); margin-top: 16px; }
-  .concept :global(img) { width: 100%; height: 100%; min-height: 360px; object-fit: cover; }
+  .status { display: grid; grid-template-columns: 1fr 1.2fr; gap: 48px; padding-block: 80px; }
+  .status h2 { margin-top: 16px; }
+  .status .body { font-family: var(--sans); font-size: 16px; line-height: 24px; color: var(--graphite); margin: 16px 0 24px; }
 
   .philosophy { padding-block: 16px 80px; }
   .phil-head { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: end; }
@@ -103,10 +90,9 @@ const principles = [
   .updates .form { max-width: 480px; }
 
   @media (max-width: 860px) {
-    .concepts, .phil-head, .principles, .concept { grid-template-columns: 1fr; }
-    .concepts { padding-block: 48px; }
+    .status, .phil-head, .principles { grid-template-columns: 1fr; }
+    .status { gap: 24px; padding-block: 48px; }
     .phil-head { gap: 16px; }
-    .concept :global(img) { height: 280px; min-height: 0; object-position: top; }
     .principles { margin-top: 32px; }
     .principles > div, .principles > div:first-child { padding: 16px 0; border-left: 0; border-top: 1px solid var(--mist); }
     .philosophy { padding-block: 0 32px; }
@@ -114,5 +100,7 @@ const principles = [
     .hero :global(.hero-img), .updates :global(.updates-img) { position: static; width: 100%; height: auto; -webkit-mask-image: linear-gradient(transparent, #000 15%); mask-image: linear-gradient(transparent, #000 15%); }
     .hero-copy { padding-block: 48px 16px; }
     .updates-copy { padding-block: 48px 16px; }
+    .hero :global(.hero-img) { height: 260px; -webkit-mask-image: none; mask-image: none; }
+    .hero-copy { padding-block: 48px 40px; }
   }
 </style>
