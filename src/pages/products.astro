@@ -9,24 +9,23 @@ import cta from '../assets/images/products-cta.jpg';
 
 // Both are concepts in exploration, not commitments. Nothing here is for sale.
 const concepts = [
-  { name: 'KyzenOS', tagline: 'A personal operating system.', body: 'A focused, human-centred workspace that brings your work, thinking and progress together in one place.', image: kyzenos },
-  { name: 'Execution Toolkit', tagline: 'Practical frameworks for focused work.', body: 'A growing library of practical methods, templates and guides to help you turn ideas into consistent action.', image: toolkit },
+  { name: 'KyzenOS', tagline: 'A personal operating system', body: 'A focused, human-centred workspace that brings your work, thinking and progress together in one place.', image: kyzenos },
+  { name: 'Execution Toolkit', tagline: 'Practical frameworks for focused work', body: 'A growing library of practical methods, templates and guides to help you turn ideas into consistent action.', image: toolkit },
 ];
 const principles = [
-  { n: '01', title: 'Solve real problems.', body: 'We focus on recurring, high-friction problems in modern work and daily life.' },
-  { n: '02', title: 'Build with care.', body: 'We take a deliberate, engineering-led approach, with attention to quality, clarity and long-term usefulness.' },
-  { n: '03', title: 'Improve with evidence.', body: 'We learn from real use, measure what matters, and refine with discipline over time.' },
+  { n: '01', title: 'Solve real problems', body: 'We focus on recurring, high-friction problems in modern work and daily life.' },
+  { n: '02', title: 'Build with care', body: 'We take a deliberate, engineering-led approach, with attention to quality, clarity and long-term usefulness.' },
+  { n: '03', title: 'Improve with evidence', body: 'We learn from real use, measure what matters, and refine with discipline over time.' },
 ];
 ---
 <Base title="KyzenIQ Products: Tools for a better way to work" description="Purpose-built technology for real, recurring problems." newsletterLabel="Newsletter">
   <section class="hero dark">
     <Image class="hero-img" src={hero} alt="" loading="eager" widths={[800, 1248]} sizes="(max-width: 860px) 100vw, 62vw" />
     <div class="wrap hero-copy">
-      <p class="label crumbs">Products <span>/</span> Portfolio</p>
-      <h1 class="h-hero">Tools for a better way to work.</h1>
-      <p class="lede italic">Purpose-built technology for real, recurring problems.</p>
-      <hr class="ember-rule" />
-      <span class="label pill">Concept in exploration</span>
+      <p class="label">Products / Portfolio</p>
+      <h1 class="h-hero">Tools for a better way to work</h1>
+      <p class="lede">Purpose-built technology for real, recurring problems</p>
+      <span class="tag">Concept in exploration</span>
     </div>
   </section>
 
@@ -34,11 +33,10 @@ const principles = [
     {concepts.map((c) => (
       <article class="concept">
         <div class="concept-copy">
-          <span class="label tag">Concept</span>
+          <span class="tag">Concept</span>
           <h2 class="h-lg">{c.name}</h2>
-          <p class="tagline italic">{c.tagline}</p>
+          <p class="tagline">{c.tagline}</p>
           <p class="body">{c.body}</p>
-          <span class="arrow-link bare" aria-hidden="true"></span>
         </div>
         <Image src={c.image} alt="" widths={[466]} />
       </article>
@@ -49,15 +47,14 @@ const principles = [
     <div class="phil-head">
       <div>
         <span class="label">Product philosophy</span>
-        <h2 class="h-xl">Useful by design.</h2>
-        <hr class="ember-rule" />
+        <h2 class="h-lg">Useful by design</h2>
       </div>
       <p class="lede">We design practical, reliable tools for people who want to do meaningful work, with less friction and more intention.</p>
     </div>
     <div class="principles">
       {principles.map((p) => (
         <div>
-          <span class="num">{p.n}</span>
+          <span class="meta"><b>{p.n}</b></span>
           <h3 class="h-sm">{p.title}</h3>
           <p>{p.body}</p>
         </div>
@@ -68,9 +65,9 @@ const principles = [
   <section class="updates">
     <Image class="updates-img" src={cta} alt="" widths={[700, 1008]} sizes="(max-width: 860px) 100vw, 50vw" />
     <div class="wrap updates-copy">
-      <h2 class="h-lg">Get product updates.</h2>
-      <p class="italic">Be the first to hear about new concepts, progress and early explorations from KyzenIQ.</p>
-      <div class="form"><Signup id="product-updates" gap /></div>
+      <h2 class="h-lg">Get product updates</h2>
+      <p>Be the first to hear about new concepts, progress and early explorations from KyzenIQ</p>
+      <div class="form"><Signup id="product-updates" /></div>
     </div>
   </section>
 </Base>
@@ -78,51 +75,44 @@ const principles = [
 <style>
   .hero { position: relative; overflow: hidden; background: #121212; }
   .hero :global(.hero-img) { position: absolute; right: 0; top: 0; width: 52%; height: 100%; object-fit: cover; object-position: left center; -webkit-mask-image: linear-gradient(to right, transparent, #000 10%); mask-image: linear-gradient(to right, transparent, #000 10%); }
-  .hero-copy { position: relative; padding-block: 72px 110px; }
-  .crumbs { font-size: 14px; letter-spacing: 0.1em; }
-  .crumbs span { color: var(--ember); }
-  .hero h1 { margin-top: 26px; max-width: 8.2em; text-shadow: 0 0 24px #121212; }
-  .hero .lede { margin-top: 22px; max-width: 14.5em; font-size: clamp(22px, 2.6vw, 33px); line-height: 1.2; }
-  .hero .ember-rule { margin: 30px 0 34px; width: 44px; }
-  .pill { border: 1px solid var(--paper); border-radius: 5px; padding: 8px 16px; font-size: 14px; letter-spacing: 0.1em; }
+  .hero-copy { position: relative; padding-block: 96px 112px; }
+  .hero h1 { margin-top: 24px; max-width: 8em; }
+  .hero .lede { margin: 24px 0 32px; max-width: 16em; }
 
-  .concepts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-block: 44px 36px; }
+  .concepts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding-block: 64px; }
   .concept { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--mist); border-radius: 8px; overflow: hidden; }
-  .concept-copy { padding: 28px 16px 44px 28px; display: flex; flex-direction: column; align-items: flex-start; }
-  .tag { border: 1px solid var(--graphite); border-radius: 4px; padding: 3px 8px; font-size: 13px; }
-  .concept h2 { margin-top: 20px; }
-  .tagline { font-size: 21px; margin-top: 12px; line-height: 1.2; }
-  .body { font-family: var(--sans); font-size: 15px; line-height: 1.45; color: var(--graphite); margin: 16px 0 28px; }
-  .concept .arrow-link { margin-top: auto; }
-  .concept :global(img) { width: 100%; height: calc(100% - 56px); min-height: 280px; object-fit: cover; margin-top: 28px; border-radius: 4px 0 0 4px; }
+  .concept-copy { padding: 24px; }
+  .concept h2 { margin-top: 24px; }
+  .tagline { font-size: 20px; margin-top: 12px; line-height: 1.3; }
+  .body { font-family: var(--sans); font-size: 15px; line-height: 24px; color: var(--graphite); margin-top: 16px; }
+  .concept :global(img) { width: 100%; height: 100%; min-height: 360px; object-fit: cover; }
 
-  .philosophy { padding-block: 40px 48px; }
-  .phil-head { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: center; }
-  .phil-head .label { font-size: 14px; }
-  .phil-head h2 { margin: 10px 0 20px; }
-  .phil-head .ember-rule { width: 44px; }
-  .principles { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 36px; }
-  .principles > div { padding: 0 40px 12px; border-left: 1px solid var(--mist); }
-  .principles > div:first-child { padding-left: 8px; border-left: 0; }
-  .num { font-family: var(--sans); font-weight: 700; color: var(--ember); font-size: 18px; }
-  .principles h3 { margin: 6px 0 10px; }
-  .principles p { font-family: var(--sans); font-size: 17px; line-height: 1.4; color: var(--graphite); }
+  .philosophy { padding-block: 16px 80px; }
+  .phil-head { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: end; }
+  .phil-head h2 { margin-top: 16px; }
+  .principles { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 48px; }
+  .principles > div { padding-inline: 32px; border-left: 1px solid var(--mist); }
+  .principles > div:first-child { padding-left: 0; border-left: 0; }
+  .principles h3 { margin: 8px 0; }
+  .principles p { font-family: var(--sans); font-size: 16px; line-height: 24px; color: var(--graphite); }
 
   .updates { position: relative; background: #ded7cf; overflow: hidden; }
   .updates :global(.updates-img) { position: absolute; right: 0; bottom: 0; width: 50%; height: 100%; object-fit: cover; object-position: left bottom; -webkit-mask-image: linear-gradient(to right, transparent, #000 12%); mask-image: linear-gradient(to right, transparent, #000 12%); }
-  .updates-copy { position: relative; padding-block: 40px 44px; }
-  .updates p { font-size: 22px; line-height: 1.25; max-width: 17em; margin: 10px 0 22px; }
-  .updates .form { max-width: 520px; }
-  .updates :global(.signup input) { border-color: var(--mist); padding-block: 13px; }
-  .updates :global(.signup .btn) { padding-inline: 30px; font-size: 17px; }
+  .updates-copy { position: relative; padding-block: 64px; }
+  .updates p { font-size: 20px; line-height: 1.35; max-width: 20em; margin: 12px 0 24px; }
+  .updates .form { max-width: 480px; }
 
   @media (max-width: 860px) {
-    .concepts, .phil-head, .principles { grid-template-columns: 1fr; }
-    .concept { grid-template-columns: 1fr; }
-    .concept :global(img) { margin: 0; height: 240px; min-height: 0; border-radius: 0; }
-    .principles > div { padding: 18px 0; border-left: 0; border-top: 1px solid var(--mist); }
-    .hero :global(.hero-img) { width: 100%; opacity: 0.35; }
-    .hero-copy { padding-block: 48px 64px; }
-    .updates :global(.updates-img) { opacity: 0.3; width: 100%; }
+    .concepts, .phil-head, .principles, .concept { grid-template-columns: 1fr; }
+    .concepts { padding-block: 48px; }
+    .phil-head { gap: 16px; }
+    .concept :global(img) { height: 280px; min-height: 0; object-position: top; }
+    .principles { margin-top: 32px; }
+    .principles > div, .principles > div:first-child { padding: 16px 0; border-left: 0; border-top: 1px solid var(--mist); }
+    .philosophy { padding-block: 0 32px; }
+    .hero, .updates { display: flex; flex-direction: column-reverse; }
+    .hero :global(.hero-img), .updates :global(.updates-img) { position: static; width: 100%; height: auto; -webkit-mask-image: linear-gradient(transparent, #000 15%); mask-image: linear-gradient(transparent, #000 15%); }
+    .hero-copy { padding-block: 48px 16px; }
+    .updates-copy { padding-block: 48px 16px; }
   }
 </style>

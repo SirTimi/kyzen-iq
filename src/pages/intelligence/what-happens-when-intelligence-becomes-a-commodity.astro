@@ -22,15 +22,15 @@ const sources = ['The application era of AI: from capability to outcomes', 'Desi
   <article class="brief">
     <header class="brief-head">
       <p class="crumbs"><a href="/intelligence/">Intelligence</a><span>/</span><a class="current" href="/intelligence/">Kyzen Briefs</a></p>
-      <span class="badge">Sample brief</span>
+      <span class="tag">Sample brief</span>
       <h1>What happens when intelligence becomes a commodity?</h1>
-      <p class="deck italic">As AI becomes cheaper and more accessible, the real shift is not in access to intelligence, but in how well it is applied to solve meaningful problems.</p>
+      <p class="deck">As AI becomes cheaper and more accessible, the real shift is not in access to intelligence, but in how well it is applied to solve meaningful problems.</p>
     </header>
 
     <div class="cols">
-      <nav class="toc" aria-label="On this brief">
-        <span class="label">On this brief</span>
-        {sections.map((s, i) => <a href={`#${s.id}`} class:list={{ active: i === 0 }}>{s.title}</a>)}
+      <nav class="toc" aria-label="In this brief">
+        <span class="label">In this brief</span>
+        {sections.map((s, i) => <a href={`#${s.id}`} class:list={{ active: i === 0 }} aria-current={i === 0 ? 'true' : undefined}>{s.title}</a>)}
       </nav>
 
       <div class="body">
@@ -40,19 +40,18 @@ const sources = ['The application era of AI: from capability to outcomes', 'Desi
             <p>{s.body}</p>
             {s.chart && (
               <figure class="chart">
-                <figcaption><strong>The shift in value: from access to application</strong>A conceptual view of where value tends to sit as intelligence becomes more accessible.</figcaption>
-                <svg viewBox="0 0 600 150" role="img" aria-label="Conceptual chart: value from access falls while value from application rises as the AI landscape matures.">
-                  <path d="M52 8v124h430" fill="none" stroke="#191919" stroke-width="1.2" />
-                  <path d="M48 13l4-6 4 6M477 128l6 4-6 4" fill="none" stroke="#191919" stroke-width="1.2" />
-                  <path d="M58 28C200 28 300 115 480 118" fill="none" stroke="#8a8a86" stroke-width="2" />
-                  <path d="M58 120C240 120 320 18 480 16" fill="none" stroke="#ef4923" stroke-width="2" />
-                  <text x="10" y="64" class="t">Relative</text><text x="10" y="75" class="t">value</text>
-                  <text x="268" y="146" class="t" text-anchor="middle">Maturity of the AI landscape</text>
-                  <text x="494" y="10" class="t b">Value from</text><text x="494" y="22" class="t b">application</text>
-                  <text x="494" y="33" class="t">(use, integration,</text><text x="494" y="44" class="t">real-world impact)</text>
-                  <text x="494" y="88" class="t b">Value from</text><text x="494" y="100" class="t b">access</text>
-                  <text x="494" y="111" class="t">(having the capability,</text><text x="494" y="122" class="t">raw availability)</text>
+                <figcaption><strong>The shift in value: from access to application</strong>A conceptual view of where value tends to sit as intelligence becomes more accessible</figcaption>
+                <p class="axis">Relative value</p>
+                <svg viewBox="0 0 640 160" role="img" aria-label="Conceptual chart: value from access falls while value from application rises as the AI landscape matures.">
+                  <path d="M1 0v159h639" fill="none" stroke="var(--graphite)" />
+                  <path d="M12 24C200 24 360 136 632 140" fill="none" stroke="#8a8a86" stroke-width="2" />
+                  <path d="M12 142C240 142 400 16 632 12" fill="none" stroke="var(--ember)" stroke-width="3" />
                 </svg>
+                <p class="axis end">Maturity of the AI landscape</p>
+                <ul class="legend">
+                  <li><strong>Value from application</strong>Use, integration, real-world impact</li>
+                  <li class="quiet"><strong>Value from access</strong>Having the capability, raw availability</li>
+                </ul>
               </figure>
             )}
           </section>
@@ -60,7 +59,7 @@ const sources = ['The application era of AI: from capability to outcomes', 'Desi
 
         <aside class="takeaway">
           <h3>The takeaway</h3>
-          <p class="italic">As intelligence becomes a commodity, lasting value will come from how well it is applied, not simply from having access to it.</p>
+          <p>As intelligence becomes a commodity, lasting value will come from how well it is applied, not simply from having access to it.</p>
         </aside>
       </div>
     </div>
@@ -70,7 +69,7 @@ const sources = ['The application era of AI: from capability to outcomes', 'Desi
       <div>
         <p>Further reading and relevant perspectives:</p>
         <!-- Placeholder titles from the mockup. Add real sources and URLs. -->
-        <ul>{sources.map((s) => <li><span>{s}</span></li>)}</ul>
+        <ul>{sources.map((s) => <li>{s}</li>)}</ul>
       </div>
     </div>
 
@@ -81,7 +80,7 @@ const sources = ['The application era of AI: from capability to outcomes', 'Desi
           <div class="rel">
             <Image src={r.image} alt="" widths={[300]} />
             <div>
-              <span class="label ember">{r.category}</span>
+              <span class="meta"><b>{r.category}</b></span>
               <h3>{r.title}</h3>
               <p>{r.summary}</p>
             </div>
@@ -92,72 +91,91 @@ const sources = ['The application era of AI: from capability to outcomes', 'Desi
 
     <section class="loop">
       <div>
-        <h2>Stay in the loop.</h2>
-        <p class="italic">Thoughtful briefs on AI, products and innovation, from Africa to the world.</p>
+        <h2>Stay in the loop</h2>
+        <p>Thoughtful briefs on AI, products and innovation, from Africa to the world</p>
       </div>
-      <Signup id="brief-loop" placeholder="Enter your email" gap />
+      <Signup id="brief-loop" />
     </section>
   </article>
 </Base>
 
+<script>
+  // Mark the section being read: the last one whose top has reached the top of the window
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('.toc a')];
+  const sections = links.map((a) => document.querySelector<HTMLElement>(a.hash)!);
+  const mark = () => {
+    const passed = sections.filter((s) => s.getBoundingClientRect().top <= 96).length;
+    links.forEach((a, i) => {
+      const on = i === Math.max(0, passed - 1);
+      a.classList.toggle('active', on);
+      if (on) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  };
+  addEventListener('scroll', mark, { passive: true });
+  mark();
+</script>
+
 <style>
   :global(.banner) { width: 100%; height: clamp(160px, 22vw, 300px); object-fit: cover; }
   .brief { max-width: 1020px; margin-inline: auto; padding-inline: var(--gutter); }
-  .brief-head { padding-top: 22px; padding-left: 20px; }
+  .brief-head { padding-top: 32px; }
   .crumbs { font-family: var(--sans); font-size: 15px; font-weight: 500; display: flex; gap: 12px; color: var(--graphite); }
-  .crumbs .current { color: var(--ember); font-weight: 600; }
-  .badge { display: inline-block; margin-top: 16px; padding: 4px 8px; background: #fbd9cb; color: var(--ember); font-family: var(--mono); font-weight: 500; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; }
-  h1 { font-family: var(--serif); font-weight: 700; font-size: clamp(34px, 5vw, 54px); letter-spacing: -0.02em; line-height: 0.98; margin-top: 10px; max-width: 15.5em; }
-  .deck { font-size: clamp(19px, 2.1vw, 23px); line-height: 1.25; color: var(--graphite); margin-top: 16px; max-width: 30em; }
+  .crumbs .current { color: var(--ember-text); }
+  .crumbs a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .brief-head .tag { margin-top: 24px; color: var(--ember-text); }
+  h1 { font-family: var(--serif); font-size: clamp(36px, 4.8vw, 56px); line-height: 1.05; margin-top: 16px; max-width: 15.5em; }
+  .deck { font-size: clamp(19px, 1.8vw, 22px); line-height: 1.4; color: var(--graphite); margin-top: 16px; max-width: 32em; }
 
-  .cols { display: grid; grid-template-columns: 170px 1fr; gap: 28px; margin-top: 30px; padding-left: 14px; }
-  .toc { position: sticky; top: 20px; align-self: start; display: flex; flex-direction: column; border-top: 1px solid var(--mist); padding-top: 12px; font-family: var(--sans); font-size: 15px; }
-  .toc .label { font-family: var(--sans); font-weight: 700; font-size: 11px; letter-spacing: 0.2em; color: var(--graphite); margin-bottom: 12px; }
-  .toc a { padding: 6px 10px; border-left: 3px solid transparent; margin-bottom: 4px; }
-  .toc a.active, .toc a:hover { border-left-color: var(--ember); }
-  .toc a.active { font-weight: 600; }
+  .cols { display: grid; grid-template-columns: 176px 1fr; gap: 32px; margin-top: 48px; }
+  .toc { position: sticky; top: 24px; align-self: start; font-family: var(--sans); font-size: 15px; line-height: 20px; }
+  .toc .label { margin-bottom: 12px; }
+  .toc a { display: block; padding: 8px 0 8px 16px; color: var(--graphite); position: relative; transition: color 0.15s var(--ease); }
+  .toc a:hover, .toc a.active { color: var(--carbon); }
+  .toc .label::before { display: none; }
+  .toc a.active::before { content: ''; position: absolute; left: 0; top: 14px; width: 8px; height: 8px; background: var(--ember); }
 
-  .body section { margin-bottom: 18px; scroll-margin-top: 20px; }
-  .body h2 { font-size: 27px; letter-spacing: -0.01em; margin-bottom: 6px; }
-  .body p { font-size: 17px; line-height: 1.3; }
+  .body section { margin-bottom: 40px; scroll-margin-top: 24px; }
+  .body h2 { font-size: 28px; margin-bottom: 12px; }
+  .body section > p { line-height: 1.55; max-width: 38em; }
 
-  .chart { margin: 20px 0 0 -6px; background: var(--sand); padding: 14px 20px 10px; }
-  .chart figcaption { font-family: var(--sans); font-size: 13.5px; }
-  .chart figcaption strong { display: block; font-size: 18px; letter-spacing: -0.01em; }
-  .chart svg { width: 100%; height: auto; margin-top: 6px; }
-  .chart :global(.t) { font-family: var(--sans); font-size: 9.5px; fill: var(--carbon); }
-  .chart :global(.b) { font-weight: 700; font-size: 11px; }
+  .chart { margin: 32px 0 0; background: var(--sand); padding: 24px; font-family: var(--sans); font-size: 14px; line-height: 20px; color: var(--graphite); }
+  .chart strong { display: block; font-weight: 600; color: var(--carbon); }
+  .chart figcaption strong { font-size: 18px; line-height: 24px; }
+  .chart svg { display: block; width: 100%; height: auto; margin-block: 8px; overflow: visible; }
+  .axis { font-family: var(--mono); font-size: 12px; line-height: 16px; margin-top: 24px; }
+  .axis.end { margin-top: 0; text-align: right; }
+  .legend { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .legend li { position: relative; padding-left: 16px; }
+  .legend li::before { content: ''; position: absolute; left: 0; top: 6px; width: 8px; height: 8px; background: var(--ember); }
+  .legend .quiet::before { background: #8a8a86; }
 
-  .takeaway { background: #f6e3d6; border-left: 4px solid var(--ember); padding: 10px 28px 14px; margin: 24px 0 0 -6px; }
-  .takeaway h3 { font-size: 20px; letter-spacing: -0.01em; }
-  .takeaway p { font-size: 18.5px; line-height: 1.25; margin-top: 4px; max-width: 32em; }
+  .takeaway { background: #f6e3d6; padding: 24px; }
+  .takeaway h3 { font-size: 20px; }
+  .takeaway p { font-size: 20px; line-height: 1.4; margin-top: 8px; max-width: 32em; }
 
-  .sources { border-block: 1px solid var(--mist); padding-block: 10px 14px; margin-top: 18px; }
-  .sources .label { font-family: var(--sans); font-weight: 700; font-size: 11px; letter-spacing: 0.2em; color: var(--graphite); align-self: start; margin-top: 6px; }
-  .sources p, .sources li { font-family: var(--sans); font-size: 14px; }
-  .sources ul { margin: 8px 0 0; padding-left: 20px; }
-  .sources li { margin-top: 4px; }
+  .sources { border-block: 1px solid var(--mist); padding-block: 24px; }
+  .sources .label { align-self: start; }
+  .sources p, .sources li { font-family: var(--sans); font-size: 15px; line-height: 20px; }
+  .sources ul { margin: 8px 0 0; padding-left: 20px; list-style: square; }
+  .sources li { margin-top: 8px; }
   .sources li::marker { color: var(--ember); }
-  .sources li span { text-decoration: underline; text-underline-offset: 2px; }
 
-  .related { padding-top: 12px; }
-  .related h2, .loop h2 { font-size: 28px; letter-spacing: -0.02em; }
-  .related-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 10px; }
-  .rel { display: grid; grid-template-columns: 42% 1fr; gap: 14px; background: var(--sand); padding: 10px 14px 10px 18px; align-items: start; }
-  .rel :global(img) { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-  .rel .label { font-family: var(--sans); font-weight: 700; font-size: 10px; letter-spacing: 0.16em; }
-  .rel h3 { font-family: var(--serif); font-size: 18px; letter-spacing: 0; line-height: 1.1; margin: 4px 0 8px; }
-  .rel p { font-family: var(--sans); font-size: 12.5px; color: var(--graphite); line-height: 1.3; }
+  .related { padding-top: 48px; }
+  .related h2, .loop h2 { font-size: 28px; }
+  .related-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
+  .rel { display: grid; grid-template-columns: 40% 1fr; gap: 16px; background: var(--sand); padding: 16px; align-items: start; }
+  .rel :global(img) { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .rel h3 { font-size: 18px; letter-spacing: 0; line-height: 24px; margin: 4px 0 8px; }
+  .rel p { font-family: var(--sans); font-size: 14px; color: var(--graphite); line-height: 20px; }
 
-  .loop { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; background: var(--stone); padding: 18px 40px 18px 34px; margin: 22px -14px 10px; }
-  .loop p { font-size: 18px; line-height: 1.2; max-width: 15.5em; }
-  .loop :global(.signup input) { border-color: var(--mist); }
-  .loop :global(.signup .btn) { padding-inline: 40px; }
+  .loop { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center; background: var(--stone); padding: 32px; margin-block: 48px 64px; }
+  .loop p { margin-top: 8px; line-height: 1.35; }
 
   @media (max-width: 860px) {
-    .cols, .related-grid, .loop { grid-template-columns: 1fr; }
+    .cols, .related-grid, .loop, .legend { grid-template-columns: 1fr; }
+    .cols { gap: 24px; margin-top: 32px; }
     .toc { position: static; }
-    .brief-head, .cols { padding-left: 0; }
-    .loop { margin-inline: 0; padding: 20px; }
+    .loop { padding: 24px; gap: 24px; }
   }
 </style>

@@ -3,37 +3,38 @@ import { nav, tagline } from '../data/site';
 import Signup from './Signup.astro';
 import Logo from './Logo.astro';
 interface Props { theme?: 'light' | 'dark'; newsletterLabel?: string }
-const { theme = 'dark', newsletterLabel = 'Subscribe to our newsletter.' } = Astro.props;
+const { theme = 'dark', newsletterLabel = 'Subscribe to our newsletter' } = Astro.props;
 ---
 <footer class:list={['site-footer', { dark: theme === 'dark' }]} id="subscribe">
   <div class="wrap inner">
     <div class="brand">
       <Logo tone={theme} height={46} />
-      <p class="italic">{tagline}</p>
+      <p>{tagline}</p>
     </div>
     <nav aria-label="Footer">
       {nav.map((item) => <a href={item.href}>{item.label}</a>)}
     </nav>
     <div class="news">
       <p>{newsletterLabel}</p>
-      <Signup id="footer" gap onDark={theme === 'dark'} />
+      <Signup id="footer" onDark={theme === 'dark'} />
     </div>
   </div>
 </footer>
 
 <style>
-  .site-footer { background: var(--paper); padding-block: 26px 30px; }
-  .site-footer.dark { background: var(--carbon); color: var(--paper); }
+  .site-footer { background: var(--paper); padding-block: 32px; }
+  .site-footer.dark { background: var(--carbon); }
   .inner { display: grid; grid-template-columns: auto 1fr minmax(280px, 360px); align-items: center; }
-  .brand { padding-right: 36px; }
-  .brand p { font-size: 20px; margin-top: 8px; }
-  nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px clamp(16px, 2.6vw, 36px); font-family: var(--sans); font-weight: 500; font-size: 15px; border-inline: 1px solid var(--graphite); padding: 22px 16px; flex-wrap: nowrap; }
-  nav a:hover { color: var(--ember); }
-  .news { padding-left: 36px; }
-  .news p { font-family: var(--sans); font-weight: 600; font-size: 15px; margin-bottom: 8px; }
+  .brand { padding-right: 32px; }
+  .brand p { margin-top: 8px; }
+  nav { display: flex; justify-content: center; gap: 8px clamp(16px, 2.4vw, 32px); font-family: var(--sans); font-weight: 500; font-size: 15px; border-inline: 1px solid var(--graphite); padding: 24px 16px; }
+  nav a { transition: color 0.15s var(--ease); }
+  nav a:hover { color: var(--ember-text); }
+  .news { padding-left: 32px; }
+  .news p { font-family: var(--sans); font-weight: 500; font-size: 15px; margin-bottom: 8px; }
   @media (max-width: 860px) {
-    .inner { grid-template-columns: 1fr; gap: 22px; }
-    nav { border-inline: 0; border-block: 1px solid var(--graphite); padding: 18px 0; justify-content: flex-start; flex-wrap: wrap; }
+    .inner { grid-template-columns: 1fr; gap: 24px; }
+    nav { border-inline: 0; border-block: 1px solid var(--graphite); padding: 16px 0; gap: 8px; justify-content: space-between; flex-wrap: wrap; }
     .news, .brand { padding: 0; }
   }
 </style>
