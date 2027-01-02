@@ -24,7 +24,7 @@ const html = renderMarkdown(stored.body);
 const draft = !stored.published;
 Astro.response.headers.set('Cache-Control', preview ? 'no-store' : PAGE_CACHE);
 ---
-<Base title={`${title} | KyzenIQ Intelligence`} description={summary}>
+<Base title={`${title} | KyzenIQ Intelligence`} description={summary} image={image} article>
   {draft && <p class="draft-bar" role="status">Draft preview. Only you can see this page.</p>}
   {image && <img class="banner" src={image} alt="" />}
 
