@@ -17,6 +17,9 @@ const hosts = [
 ].filter(Boolean);
 
 export default defineConfig({
+  // The address used in link previews. Follows the production domain on its
+  // own, so a custom domain needs no edit here, only a fresh deploy.
+  site: `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL || 'kyzen-iq.vercel.app'}`,
   security: {
     checkOrigin: true,
     allowedDomains: [...new Set(hosts)].map((hostname) => ({ hostname, protocol: 'https' })),
